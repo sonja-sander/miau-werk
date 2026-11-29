@@ -24,7 +24,28 @@ test.describe('routes', () => {
     const response = await page.goto('/gibt-es-nicht');
     expect(response?.status()).toBe(404);
     await expect(page.locator('h1')).toHaveText('Seite nicht gefunden.');
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  });
+
+  test('blocks indexing and omits absolute URLs until a domain is configured', async ({
+    page,
+    request,
+  }) => {
+    const robots = await (await request.get('/robots.txt')).text();
+    expect(robots).toContain('Disallow: /');
+    for (const path of [...contentPages.map((p) => p.path), '/rundgang']) {
+      await page.goto(path);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+      await expect(page.locator('link[rel="canonical"], meta[property="og:image"]')).toHaveCount(0);
+      await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.{50,}/);
+      await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
+    }
+    const titles = new Set<string>();
+    for (const { path } of contentPages) {
+      await page.goto(path);
+      titles.add(await page.title());
+    }
+    expect(titles.size).toBe(contentPages.length);
   });
 
   test('serves the favicons referenced in the head', async ({ page, request }) => {

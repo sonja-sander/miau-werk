@@ -1,5 +1,13 @@
 // @ts-check
+import sitemap from '@astrojs/sitemap';
 import { defineConfig, fontProviders } from 'astro/config';
+
+/**
+ * Production domain, e.g. SITE_URL=https://www.example.de npm run build.
+ * Unset (current state): no canonical URLs, no sitemap, no og:image, robots.txt and
+ * meta robots block indexing. Set it only once domain and publication are approved.
+ */
+const siteUrl = process.env['SITE_URL'] || undefined;
 
 /**
  * Self-hosted fonts from the @fontsource npm packages (SIL Open Font License 1.1):
@@ -16,10 +24,12 @@ const fontsource = (pkg, weight) => ({
   style: 'normal',
 });
 
-// `site` is intentionally not set: the production domain is not decided yet.
-// Canonical URLs and the sitemap are enabled once the real domain is known.
 export default defineConfig({
   output: 'static',
+  ...(siteUrl && {
+    site: siteUrl,
+    integrations: [sitemap({ filter: (page) => !/\/404\/?$/.test(page) })],
+  }),
   fonts: [
     {
       provider: fontProviders.local(),

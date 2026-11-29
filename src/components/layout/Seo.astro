@@ -1,5 +1,7 @@
 ---
+import { getImage } from 'astro:assets';
 import { site } from '../../data/site';
+import shareImageSource from '../../assets/images/home-hero-sage.jpg';
 
 interface Props {
   title?: string | undefined;
@@ -13,14 +15,23 @@ const {
   noindex = false,
 } = Astro.props;
 
-// Canonical and og:url need the real production domain (`site` in astro.config.mjs).
-// Until the domain is decided they are omitted instead of pointing to a placeholder.
+/*
+ * Absolute URLs (canonical, og:url, og:image) need the production domain (`site`, set via
+ * SITE_URL at build time). Until it is decided they are omitted instead of pointing to a
+ * placeholder, and indexing is blocked on every page.
+ */
+const indexable = Boolean(Astro.site) && !noindex;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const shareImage = Astro.site
+  ? await getImage({ src: shareImageSource, width: 1200, height: 630, fit: 'cover', format: 'jpg' })
+  : undefined;
+const shareImageUrl =
+  shareImage && Astro.site ? new URL(shareImage.src, Astro.site).href : undefined;
 ---
 
 <title>{title}</title>
 <meta name="description" content={description} />
-{noindex && <meta name="robots" content="noindex" />}
+{!indexable && <meta name="robots" content="noindex, nofollow" />}
 {canonical && <link rel="canonical" href={canonical} />}
 
 <meta property="og:type" content="website" />
@@ -29,3 +40,12 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 {canonical && <meta property="og:url" content={canonical} />}
+{shareImageUrl && (
+  <>
+    <meta property="og:image" content={shareImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Salbeigrüne Küche mit Marmorinsel und Messingleuchten" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </>
+)}

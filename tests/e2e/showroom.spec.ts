@@ -38,18 +38,18 @@ test.describe('360° showroom', () => {
   });
 
   test('loads the viewer libraries only on the tour page', async ({ page }) => {
-    // Collect the script URLs a page requests, then measure their size.
+    // Measure the script responses the page actually receives (no extra requests).
     const scriptBytes = async (path: string) => {
-      const urls = new Set<string>();
-      const listener = (request: import('@playwright/test').Request) => {
-        if (request.resourceType() === 'script') urls.add(request.url());
+      const sizes: Promise<number>[] = [];
+      const listener = (response: import('@playwright/test').Response) => {
+        if (response.request().resourceType() === 'script') {
+          sizes.push(response.body().then((body) => body.length));
+        }
       };
-      page.on('request', listener);
+      page.on('response', listener);
       await page.goto(path, { waitUntil: 'networkidle' });
-      page.off('request', listener);
-      let bytes = 0;
-      for (const url of urls) bytes += (await (await page.request.get(url)).body()).length;
-      return bytes;
+      page.off('response', listener);
+      return (await Promise.all(sizes)).reduce((sum, size) => sum + size, 0);
     };
     expect(await scriptBytes('/')).toBeLessThan(200_000);
     expect(await scriptBytes('/rundgang')).toBeGreaterThan(400_000);
