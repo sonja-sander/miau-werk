@@ -27,6 +27,56 @@ const YAW_STEP = 15;
 const PITCH_STEP = 10;
 const ZOOM_STEP = 15;
 
+/**
+ * Hotspot button placed in the panorama as a marker (keyboard and screen reader friendly).
+ * Returns a wrapper: the markers plugin sets inline `display: block` on the element it receives.
+ */
+function createHotspotButton(spot: Hotspot, onOpen: (spot: Hotspot, button: HTMLElement) => void) {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'hs-marker';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'hs';
+  button.dataset['hotspot'] = spot.id;
+  button.setAttribute('aria-haspopup', 'dialog');
+  const dot = document.createElement('span');
+  dot.className = 'hs-dot';
+  dot.setAttribute('aria-hidden', 'true');
+  const label = document.createElement('span');
+  label.className = 'hs-label';
+  label.textContent = spot.label;
+  button.append(dot, label);
+  button.addEventListener('click', () => onOpen(spot, button));
+  wrapper.append(button);
+  return wrapper;
+}
+
+/** Fills and opens the material dialog. */
+function openMaterialDialog(dialog: HTMLDialogElement, spot: Hotspot) {
+  const field = (name: string) => dialog.querySelector<HTMLElement>(`[data-field="${name}"]`);
+  const set = (name: string, text: string) => {
+    const element = field(name);
+    if (element) element.textContent = text;
+  };
+  set('category', spot.category);
+  set('material', spot.material);
+  set('description', spot.description);
+  const specs = field('specs');
+  specs?.replaceChildren(
+    ...spot.specs.map(({ term, value }) => {
+      const row = document.createElement('div');
+      const dt = document.createElement('dt');
+      const dd = document.createElement('dd');
+      dt.textContent = term;
+      dd.textContent = value;
+      row.append(dt, dd);
+      return row;
+    }),
+  );
+  dialog.dataset['hotspot'] = spot.id;
+  if (!dialog.open) dialog.showModal();
+}
+
 function supportsWebGL2(): boolean {
   try {
     return document.createElement('canvas').getContext('webgl2') !== null;
@@ -44,6 +94,19 @@ export function initShowroom(): void {
 
   let viewer: Viewer | null = null;
   let generation = 0;
+
+  const dialog = tour.querySelector<HTMLDialogElement>('dialog.material');
+  /** Hotspot that opened the dialog; the viewer prevents it from taking focus on click. */
+  let opener: HTMLElement | null = null;
+  // Close via the close button or a click on the backdrop; Escape is native.
+  dialog?.querySelector('[data-action="close"]')?.addEventListener('click', () => dialog.close());
+  dialog?.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog?.addEventListener('close', () => {
+    if (opener?.isConnected) opener.focus();
+    opener = null;
+  });
 
   const resetButton = tour.querySelector<HTMLButtonElement>('[data-action="reset"]');
   const zoomInButton = tour.querySelector<HTMLButtonElement>('[data-action="zoom-in"]');
@@ -104,11 +167,22 @@ export function initShowroom(): void {
     setState('loading');
     const run = ++generation;
     try {
-      const [{ Viewer: PhotoSphereViewer }] = await Promise.all([
+      const [{ Viewer: PhotoSphereViewer }, { MarkersPlugin }] = await Promise.all([
         import('@photo-sphere-viewer/core'),
-        import('@photo-sphere-viewer/core/index.css'),
+        import('@photo-sphere-viewer/markers-plugin'),
       ]);
       if (run !== generation) return; // destroyed while loading
+      const markers = config.hotspots.map((spot) => ({
+        id: spot.id,
+        position: { yaw: toRad(spot.yaw), pitch: toRad(spot.pitch) },
+        element: createHotspotButton(spot, (selected, button) => {
+          if (!dialog) return;
+          opener = button;
+          openMaterialDialog(dialog, selected);
+        }),
+        // The dot (first child) sits on the material; the label extends to the right.
+        anchor: 'left center',
+      }));
       const instance = new PhotoSphereViewer({
         container: viewerRoot,
         panorama: config.src,
@@ -123,6 +197,7 @@ export function initShowroom(): void {
         defaultZoomLvl: config.start.zoom,
         minFov: 30,
         maxFov: 90,
+        plugins: [MarkersPlugin.withConfig({ markers })],
       });
       viewer = instance;
       instance.addEventListener(
@@ -151,6 +226,7 @@ export function initShowroom(): void {
 
   function destroy() {
     generation++;
+    if (dialog?.open) dialog.close();
     viewer?.destroy();
     viewer = null;
     viewerRoot.replaceChildren();

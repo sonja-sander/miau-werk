@@ -59,8 +59,8 @@ export const hotspots: Hotspot[] = [
       { term: 'Farbton', value: 'Salbeigrün' },
       { term: 'Griffe', value: 'Messing' },
     ],
-    yaw: -110,
-    pitch: -18,
+    yaw: -78,
+    pitch: 2,
   },
   {
     id: 'kochinsel',
@@ -74,7 +74,7 @@ export const hotspots: Hotspot[] = [
       { term: 'Ausführung', value: 'Gehrung, Seiten verkleidet' },
       { term: 'Pflege', value: 'Imprägniert' },
     ],
-    yaw: -49,
+    yaw: -50,
     pitch: -32,
   },
   {
@@ -88,8 +88,8 @@ export const hotspots: Hotspot[] = [
       { term: 'Material', value: 'Messing gebürstet' },
       { term: 'Licht', value: 'Warmweiß, dimmbar' },
     ],
-    yaw: -53,
-    pitch: 18,
+    yaw: -52,
+    pitch: 14,
   },
   {
     id: 'esstisch',
@@ -102,8 +102,8 @@ export const hotspots: Hotspot[] = [
       { term: 'Holz', value: 'Eiche natur' },
       { term: 'Oberfläche', value: 'Geölt' },
     ],
-    yaw: 70,
-    pitch: -27,
+    yaw: 64,
+    pitch: -31,
   },
 ];
 
