@@ -9,7 +9,7 @@
 | C – Seiten               | abgeschlossen (2026-11-29) |
 | C.1 – UI Polish          | abgeschlossen (2026-11-29) |
 | D – Motion & Showroom    | abgeschlossen (2026-11-29) |
-| E – Qualität             | offen                      |
+| E – Qualität             | abgeschlossen (2026-11-29) |
 
 ### Phase A – Checkliste
 
@@ -256,6 +256,59 @@ Prozesshinweis: Beim Entfernen einer Prop hat ein PowerShell-Ersetzen (`Get-Cont
 | GitHub Actions                                                                | Run `46303550671` (D1) erfolgreich; Run `46308661929` (Commit `bf60520`, inkl. Showroom-Tests) erfolgreich: 132 bestanden, 36 übersprungen, 1,4 min                    |
 
 Bekannte Einschränkungen: Pol-Artefakte des KI-Panoramas; 7096er Panorama braucht beim Dekodieren rund 100 MB Arbeitsspeicher und wird auf Geräten mit kleinerem Texturlimit herunterskaliert; Viewer-Chunk 614 KB; Browser-Anfrage nach `/favicon.ico` liefert 404 bis Phase E; Playwright kann `<noscript>` nicht rendern, daher Prüfung des ausgelieferten Markups.
+
+### Phase E – Performance, SEO, QA und Dokumentation
+
+| Commit    | Inhalt                                                                 |
+| --------- | ---------------------------------------------------------------------- |
+| `7051694` | Panorama-Varianten (1024/4096/Original) mit gerätebasierter Auswahl    |
+| `e8b920e` | Vertikaler Sichtbereich −60° bis +70° (Visible Range Plugin)           |
+| `4cb1000` | Schriften lokal aus `@fontsource` (reproduzierbarer Build ohne Netz)   |
+| `ae1b5e6` | Favicons aus dem bereitgestellten Logo                                 |
+| `03bdd28` | SEO-Schalter `SITE_URL`: Canonical, `og:image`, Sitemap, robots.txt    |
+| `857eb12` | Firefox- und WebKit-Smoke-Tests, CI mit drei Browsern                  |
+| `de130fc` | CSS in die Seiten eingebettet (keine render-blockierenden Stylesheets) |
+| `5a59711` | Bundle-Test wartet auf den bereiten Viewer (CI-Fehler behoben)         |
+| `4476dda` | Zoom-Button-Test mit sofortigen Zoomschritten (CI-Flaky behoben)       |
+| `7c41d5b` | README                                                                 |
+
+**Panorama-Varianten.** `scripts/generate-panoramas.mjs` (sharp) erzeugt aus dem unveränderten Original (7096 × 3548, 1736 KB) `-4096.webp` (q82, 586 KB) und `-1024.webp` (q72, 37 KB). `src/scripts/panorama-source.ts` wählt: Vorschau bei Save-Data, 2G oder Texturlimit < 4096; Original bei feinem Zeiger, Texturlimit ≥ 8192, ≥ 8 GB Speicher (oder unbekannt), ≥ 1400 Gerätepixeln Breite und ohne 3G; sonst 4096. Bei Ladefehler die nächstkleinere Variante. Gemessen (lokal, Chromium/SwiftShader): Desktop → Original, bereit nach 1,4–3,4 s; Smartphone-Emulation → 4096, 0,5 s, mit Fast-3G-Drosselung 6,9 s; Save-Data → 1024, 1,4 s.
+
+**Sichtbereich.** Visible Range Plugin mit `verticalRange: [-60, 70]` blendet die Pol-Artefakte aus; horizontal volle 360°. Gemessene Mittelpunkt-Grenzen: Zoom 0 −15°…25°, Zoom 25 −22,5°…32,5°, Zoom 100 −45°…55°.
+
+**Bundle (KB roh / gzip / brotli), unverändert gegenüber vor Phase E:** GSAP + Motion 112,6 / 43,6 / 39,4 (Inhaltsseiten); Rundgang-Seite 7,9 / 3,3 / 2,9; PSV-Core + Three.js 615,6 / 157,4 / 129,7; Markers 41,5 / 11,4 / 10,2; Visible Range 4,4 / 1,4 / 1,2. JS gesamt 782,0 / 217,0 / 183,5. Die Chunk-Größen-Warnung bleibt bewusst sichtbar; Three.js ist bereits auf die von PSV genutzten Teile reduziert, ein weiteres Aufteilen brächte keine geringere Gesamtmenge. HTML inklusive eingebettetem CSS: 35–57 KB roh, 8,7–11,9 KB gzip.
+
+**Bilder und Schriften.** Bildaudit: alle Bilder mit intrinsischen Maßen, Hero `eager` + `fetchpriority="high"`, Rest `lazy`; ausgeliefert werden die größten verfügbaren Quellen (Bildbytes 5 Inhaltsseiten: 889 KB Desktop, 1077 KB bei DPR 2, 1059 KB Smartphone). Schärfe bei DPR 2–3 ist durch die Quellauflösungen begrenzt (fehlende Assets, nicht hochskaliert). Schriften: 5 WOFF2 (104.108 Byte), byte-identisch mit den vorherigen Dateien, SIL OFL 1.1.
+
+**Favicons.** `public/favicon.svg` (3,9 KB) aus `src/assets/brand/miau-werk-logo.png` vektorisiert; `scripts/generate-favicons.mjs` erzeugt `favicon.ico` (16/32/48), PNG 16/32 und `apple-touch-icon.png` (180, Hintergrund forest). Bei 16 px ist nur die grobe Silhouette erkennbar. Kein neues Logo entworfen.
+
+**SEO.** Ohne `SITE_URL`: `noindex, nofollow`, `robots.txt` mit `Disallow: /`, keine Canonicals, kein `og:image`, keine Sitemap. Mit `SITE_URL` (geprüft mit Test-Domain in separatem Ausgabeordner): Canonical und `og:url` pro Seite, `og:image` 1200 × 630, `sitemap-index.xml` ohne 404, `robots.txt` mit Sitemap. Kein JSON-LD.
+
+**Lighthouse 13.6.0** (Labordaten, Edge headless, lokaler `astro preview` ohne Kompression; keine Felddaten vorhanden, da nicht veröffentlicht). Endstand nach `de130fc`:
+
+| Seite                 | Mobil P / A / BP / SEO | LCP mobil | CLS | TBT mobil | Desktop P / A / BP / SEO | LCP Desktop |
+| --------------------- | ---------------------- | --------- | --- | --------- | ------------------------ | ----------- |
+| `/`                   | 94 / 100 / 100 / 66    | 3,01 s    | 0   | 16 ms     | 100 / 100 / 100 / 66     | 0,59 s      |
+| `/kuechenausstellung` | 98 / 100 / 100 / 66    | 2,49 s    | 0   | 54 ms     | 100 / 100 / 100 / 66     | 0,53 s      |
+| `/marken`             | 97 / 100 / 100 / 66    | 2,57 s    | 0   | 36 ms     | 100 / 100 / 100 / 66     | 0,58 s      |
+| `/ueber-uns`          | 98 / 100 / 100 / 66    | 2,42 s    | 0   | 32 ms     | 100 / 100 / 100 / 66     | 0,54 s      |
+| `/termin`             | 98 / 100 / 100 / 66    | 2,33 s    | 0   | 21 ms     | 100 / 100 / 100 / 66     | 0,53 s      |
+| `/rundgang` (WebGL)   | 95 / 100 / 100 / 66    | 2,12 s    | 0   | 161 ms    | 100 / 100 / 100 / 66     | 0,49 s      |
+
+SEO 66 ist der beabsichtigte `noindex`-Demo-Modus (`is-crawlable`); mit `SITE_URL` gebaut: SEO 100 auf allen sechs Seiten. Vor `de130fc` lag der mobile LCP 0,07–0,16 s höher (z. B. `/` 3,11 s). LCP-Element der Startseite ist das Hero-Foto (mobil 200 % vergrößert); Hauptanteil laut Lighthouse ist die simulierte Drosselung, nicht Ladeverzögerung. Für `/rundgang` misst Lighthouse nur das Standbild; Viewer-Initialisierung und Panorama-Laden sind separat oben gemessen. Best Practices meldet für `/rundgang` fehlende Source Maps (informativ, nicht gewichtet). Keine Designänderung für Scores.
+
+### Validierungsprotokoll Phase E
+
+| Prüfung                                                                       | Ergebnis                                                                                                                                                     |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `check`, `lint`, `format:check`, `build` vor jedem Commit, Exit-Codes geprüft | alle 0                                                                                                                                                       |
+| `npm run test` (lokal, final)                                                 | 183 bestanden, 37 übersprungen, 0 fehlgeschlagen, 0 flaky (desktop 93/6, mobile 68/31, firefox 11, webkit 11)                                                |
+| Übersprungene Tests                                                           | alle projektbedingt: Mobil-Menü nur `mobile`; Hover nur feiner Zeiger; Breiten-Sweep, Skip-Link, `aria-current` nur `desktop`; Original-Fallback nur Desktop |
+| Firefox 159 / WebKit 27.2                                                     | alle Seiten ohne Skriptfehler und Overflow; Rundgang startet in beiden (`ready`, Variante Original)                                                          |
+| GitHub Actions                                                                | Run `46318198099` (`857eb12`) fehlgeschlagen (Bundle-Test, 2 Tests) → `5a59711`; Run `46319149793` erfolgreich, 1 flaky (Zoom-Test) → `4476dda`              |
+| `docs/design` unverändert                                                     | `git diff --stat 4ce935a HEAD -- docs/design` leer                                                                                                           |
+
+Bekannte Einschränkungen: Pol-Artefakte des KI-Panoramas (durch den Sichtbereich ausgeblendet); Viewer-Chunk 616 KB roh; einige Fotoquellen zu klein für DPR 3; mobiler Labor-LCP der Startseite 3,0 s; Favicon bei 16 px nur Silhouette; Rechtstexte und Inhalte sind Platzhalter. Voraussetzungen für eine Veröffentlichung: Domain/Hosting, `SITE_URL`, Trailing-Slash-Verhalten, Kompression am Host, echte Rechtstexte, Freigabe der Demo-Inhalte.
 
 ### Asset-Zuordnung (A6)
 
