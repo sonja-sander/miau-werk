@@ -8,7 +8,7 @@
 | B – Layout & Komponenten | abgeschlossen (2026-11-29) |
 | C – Seiten               | abgeschlossen (2026-11-29) |
 | C.1 – UI Polish          | abgeschlossen (2026-11-29) |
-| D – Motion & Showroom    | offen                      |
+| D – Motion & Showroom    | abgeschlossen (2026-11-29) |
 | E – Qualität             | offen                      |
 
 ### Phase A – Checkliste
@@ -216,31 +216,72 @@ Zeilenhöhen: `--lh-display` 1.08, `--lh-heading` 1.14, `--lh-heading-3` 1.25, `
 
 Prozesshinweis: Beim Entfernen einer Prop hat ein PowerShell-Ersetzen (`Get-Content`/`Set-Content` ohne UTF-8) `index.astro` vor dem Commit mit BOM und beschädigten Umlauten gespeichert. Die Datei wurde per `git checkout` wiederhergestellt und die Änderung mit dem Edit-Werkzeug erneut vorgenommen. Committet wurde nur der korrekte Stand (geprüft: keine `Ã`-Sequenzen in `src/pages`).
 
+### Phase D – Playwright, GSAP und 360°-Showroom
+
+| Commit    | Inhalt                                                                         |
+| --------- | ------------------------------------------------------------------------------ |
+| `b383213` | Kürzere CTA-Beschriftungen, einzeilig bis 320 px                               |
+| `60d596a` | Playwright + axe, Test-Suites, CI-Integration                                  |
+| `cf19ccf` | GSAP Hero-Entrance und Scroll-Reveals                                          |
+| `bf1bb7d` | Panorama-Konfiguration und Rundgang-Seitengerüst                               |
+| `1d39b87` | Photo-Sphere-Viewer-Integration (Zustände, Tastatur, bfcache)                  |
+| `25e4149` | Eigene Bedienelemente (Reset, Zoom)                                            |
+| `2219c18` | Material-Hotspots und Detail-Dialog                                            |
+| `329e59f` | Korrekturen aus den Tests (animierte Tastaturbewegung, Mobile-Labels, Hotspot) |
+| `bf60520` | Showroom-Tests                                                                 |
+
+**CTA-Beschriftungen.** Sekundäre Hero-Buttons „TERMIN VEREINBAREN“, alle CTA-Bänder „JETZT TERMIN BUCHEN“, „RUNDGANG STARTEN“, „KÜCHEN ENTDECKEN“. Vollbreite Buttons auf Smartphones haben 18 px Seitenabstand; alle Buttons sind bei 320 und 390 px einzeilig (52,8 px), Schriftgröße unverändert.
+
+**Tests.** `playwright.config.ts` mit Projekten `desktop` (1440 × 900) und `mobile` (390 × 844, Touch), Ziel ist der Produktions-Build über `astro preview`. Suites in `tests/e2e/`: Routen und interne Links, Navigation (Desktop, Mobil, ohne JS, Tastatur, Skip-Link), Layout (Overflow und Bildabdeckung in 10 Breiten, Bildsystematik, einzeilige Buttons), Interaktionszustände, axe (WCAG 2.2 A/AA, Endzustand mit reduzierter Bewegung), Motion, Showroom. CI: Build → `npx playwright install --with-deps chromium` → `npm run test`, Report-Upload bei Fehlern. Lokal: 132 bestanden, 36 projektspezifisch übersprungen.
+
+**GSAP-Motion (`src/scripts/motion.ts`).** Hero-Timeline: Eyebrow, H1, Unterzeile, Text und Buttons 20 px / 0,7 s / `power3.out` / Stagger 0,08 s; das Hero-Foto bleibt sichtbar (LCP) und setzt sich von Skalierung 1.025 auf 1. Einmalige Scroll-Reveals (`ScrollTrigger.batch`, `once`) für Abschnittsköpfe, Overlap-Boxen, Kollektionszeilen, Karten-, Schritt-, Werte- und Teamraster, Kundenstimmen und CTA-Boxen; Fotos blenden ein und setzen sich von 1.025. Keine Parallaxe, kein Scroll-Hijacking, kein Text-Splitting, Hover bleibt CSS. Elemente oberhalb des Viewports beim Laden werden sofort gezeigt, sichtbare animiert, der Rest per Trigger, damit Neuladen, Deep Links und schnelles Scrollen nichts verborgen lassen. Versteckte Startzustände gelten nur unter `html.motion`, das ein Inline-Skript ohne reduzierte Bewegung setzt und nach 3 s wieder entfernt, falls das Modul nicht lädt. Impressum, Datenschutz und 404 laden kein GSAP (`motion={false}`); Bundle 112 KB unkomprimiert.
+
+**Panorama.** Auf Wunsch der Nutzerin ersetzt `public/panoramas/kueche-photosphere.webp` (7096 × 3548, 2:1, 1,7 MB; dieselbe Szene in höherer Auflösung) das 4096er JPEG als Viewer-Quelle. Das JPEG liegt jetzt in `src/assets/panoramas/` und dient als optimiertes Standbild für Lade-, Fehler- und No-JS-Zustand (astro:assets verarbeitet keine Dateien aus `public/`). Photo Sphere Viewer verkleinert Panoramen, die breiter als die maximale WebGL-Textur sind, selbst per Canvas.
+
+**Panorama-Qualitätsprüfung im Viewer** (Screenshots außerhalb des Repos): Projektion korrekt, Senkrechte bleiben gerade; Naht bei yaw ±180° nicht sichtbar (mittlere Kantendifferenz 14/255); Zenit mit sichtbarem radialem Wirbel und unnatürlich schrägem Pendelkabel; Nadir mit kleinem Wirbel, geknickter Teppichkante und stark verzerrtem Stuhl (Standpunkt direkt am Tisch); vereinzelt leicht gebogene Wandkanten. Startperspektive yaw −62°, pitch −10°, Zoom 25 zeigt Insel, Fronten und Leuchten.
+
+**Viewer (`src/scripts/showroom.ts`, `src/pages/rundgang.astro`).** PSV 5.15.1 + Markers Plugin, Three.js 0.185.1 (Abhängigkeit von PSV), per dynamischem `import()` nur auf `/rundgang` (614 KB unkomprimiert, Build-Warnung zur Chunk-Größe). Die Viewer-CSS ist statisch in die Rundgang-Seite importiert, weil dynamische CSS-Imports aus den Paketen eine fehlende CSS-Datei im Build erzeugten. Eigene Zustände `data-state` (idle/loading/ready/error/unsupported) statt PSV-Overlays; WebGL-2-Prüfung vor dem Laden; Fehler mit Retry. Bedienung: Ziehen, Mausrad, Pinch; Reset, Zoom ±15 mit Grenzen; Tastatur bei fokussiertem Viewer (Pfeile 15°/10°, +/−, Home); reduzierte Bewegung ohne Kamera-Animation. bfcache: `pagehide` → `destroy()`, `pageshow.persisted` → Neustart. Kollektions-Umschalter: Sage aktiv, Ivory/Oak deaktiviert mit „folgt bald“; Übersichtskarte ab 1024 px.
+
+**Hotspots** (yaw/pitch im Viewer kalibriert): Fronten Lack salbeigrün (−78°, 2°), Kochinsel Marmor (−50°, −24°; höher gesetzt, damit die Mobil-Bedienleiste ihn nicht verdeckt), Pendelleuchten Messing (−52°, 14°), Esstisch Eiche (64°, −31°). Echte `<button>` in einem Wrapper (PSV setzt `display:block` auf das Marker-Element), 44-px-Touchfläche, Label mobil nur visuell versteckt. Detail-Dialog: natives `<dialog>` (`showModal`), Escape/Schließen/Backdrop, Fokus-Rückgabe zum Hotspot (explizit, da PSV den Fokus beim Klick verhindert). Materialtexte sind Demo-Inhalte, abgeleitet aus den Spec-Listen.
+
+### Validierungsprotokoll Phase D
+
+| Prüfung                                                                       | Ergebnis                                                                                                                                                               |
+| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `check`, `lint`, `format:check`, `build` vor jedem Commit, Exit-Codes geprüft | alle 0 (einmal `check` = 1 wegen fehlender Node-Typen in `playwright.config.ts` → `@types/node@24` ergänzt, dann 0)                                                    |
+| `npm run test` vor jedem Commit ab D1                                         | jeweils alle bestanden; final 132 bestanden, 36 projektspezifisch übersprungen, 4,2 min lokal                                                                          |
+| axe auf allen 8 Seiten und im offenen Dialog/Menü                             | keine Verstöße (zwischenzeitlich `target-size` am verdeckten Hotspot → behoben)                                                                                        |
+| Von Tests gefundene Fehler                                                    | Tastatur-Rotation mit Animation wirkungslos, Mobile-Label mit Restbreite, verdeckter Hotspot → `329e59f`                                                               |
+| Zusätzlich manuell im Browser                                                 | Zoom-Grenze (99,9 statt 100) → Toleranz; Fokus-Rückgabe nach Escape → explizit; Marker-Layout durch PSV-Inline-Style → Wrapper; fehlende CSS-Datei → statischer Import |
+| GitHub Actions                                                                | Run `46303550671` (D1) erfolgreich; Run `46308661929` (Commit `bf60520`, inkl. Showroom-Tests) erfolgreich: 132 bestanden, 36 übersprungen, 1,4 min                    |
+
+Bekannte Einschränkungen: Pol-Artefakte des KI-Panoramas; 7096er Panorama braucht beim Dekodieren rund 100 MB Arbeitsspeicher und wird auf Geräten mit kleinerem Texturlimit herunterskaliert; Viewer-Chunk 614 KB; Browser-Anfrage nach `/favicon.ico` liefert 404 bis Phase E; Playwright kann `<noscript>` nicht rendern, daher Prüfung des ausgelieferten Markups.
+
 ### Asset-Zuordnung (A6)
 
 Die Dateien sind aus `docs/design/assets/` **kopiert** (SHA-256 identisch, das Original bleibt unverändert).
 
-| Neue Datei                                         | Original (`docs/design/assets/`)       | Verwendung im Design                                          |
-| -------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------- |
-| `src/assets/images/home-hero-sage.jpg`             | `d066315fa3f908c07ed29ffe4c0558e1.jpg` | Startseiten-Hero (`i-hero`)                                   |
-| `src/assets/images/collection-sage.jpg`            | `a71eea0ce28f673634fa9731927b2d1e.jpg` | Sage Collection (`i-sage`)                                    |
-| `src/assets/images/collection-ivory.png`           | `f5a55ddae859a0914b4ef176db5d40cd.png` | Ivory Collection (`i-luna`)                                   |
-| `src/assets/images/collection-oak.jpg`             | `4605ecaf4800a3de45b91bf2dc2a995c.jpg` | Oak Collection (`i-oakc`, `i-oakr`, `i-ctak`)                 |
-| `src/assets/images/kitchen-dark-green-siamese.jpg` | `9e5612f8de854258dcb2429bd755071e.jpg` | Marken-Teaser, Siamens (`mk`, `i-siam`)                       |
-| `src/assets/images/material-samples.jpg`           | `c9d0d30a533d6084ca26af247a444995.jpg` | Intro, Materialien, Marken-CTA (`i-intro`, `i-mat`, `i-ctam`) |
-| `src/assets/images/review-dark-green-country.jpg`  | `60a14ed3f0cda3a45dbd0fc73d21cf40.jpg` | Kundenstimme 2 (`i-rv2`)                                      |
-| `src/assets/images/cta-dark-green-window.jpg`      | `d477104546e006d0680d85ed602b8ed1.jpg` | Abschluss-CTA Startseite (`i-fin`)                            |
-| `src/assets/images/brand-miaubilia.jpg`            | `f0de93fa984448cb4d58532a43c6d9bf.jpg` | Marke Miaubilia (`i-miau`)                                    |
-| `src/assets/images/brand-haeckater.jpg`            | `8e50f2e32a2c0cb0e771ca32d630c59d.jpg` | Marke Häckater (`i-haeck`)                                    |
-| `src/assets/images/brand-mielze.png`               | `699fc83935a22bef3f8524cbd0ddbe3d.png` | Marke Mielze (`i-dark`)                                       |
-| `src/assets/images/about-hero-atelier.jpg`         | `be3462251ec89f1bae93b606265f1937.jpg` | Über-uns-Hero (`i-uhero`)                                     |
-| `src/assets/images/team-herr-miez.jpg`             | `061d446ece68a14d5d55e26b72edf1f8.jpg` | Team: Herr Miez (`i-pm`)                                      |
-| `src/assets/images/team-luna.jpg`                  | `07eb96045e00857f79ccad69595e0285.jpg` | Team: Luna (`i-pl`)                                           |
-| `src/assets/images/team-herr-kruemel.jpg`          | `bfc063cafce2059e9c6e607346641621.jpg` | Team: Herr Krümel (`i-pk`)                                    |
-| `src/assets/images/about-cta-showroom.jpg`         | `7382405b22cb540b8c2fa6d31b24958a.jpg` | Über-uns-CTA (`i-uct`)                                        |
-| `src/assets/images/appointment-hero.jpg`           | `201c623a0b2f0631f5345a126443df52.jpg` | Termin-Hero (`i-thero`)                                       |
-| `src/assets/images/studio-facade.jpg`              | `bc35583b2584c9002450e366c52aa835.jpg` | Studio-Fassade Termin (`i-tside`)                             |
-| `public/panoramas/sage-kitchen.jpg`                | `06bce5ebc6a8c28a2e3f48d8f6eb7368.jpg` | 360°-Panorama Sage (`i-pano`)                                 |
+| Neue Datei                                                                   | Original (`docs/design/assets/`)       | Verwendung im Design                                                                                     |
+| ---------------------------------------------------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `src/assets/images/home-hero-sage.jpg`                                       | `d066315fa3f908c07ed29ffe4c0558e1.jpg` | Startseiten-Hero (`i-hero`)                                                                              |
+| `src/assets/images/collection-sage.jpg`                                      | `a71eea0ce28f673634fa9731927b2d1e.jpg` | Sage Collection (`i-sage`)                                                                               |
+| `src/assets/images/collection-ivory.png`                                     | `f5a55ddae859a0914b4ef176db5d40cd.png` | Ivory Collection (`i-luna`)                                                                              |
+| `src/assets/images/collection-oak.jpg`                                       | `4605ecaf4800a3de45b91bf2dc2a995c.jpg` | Oak Collection (`i-oakc`, `i-oakr`, `i-ctak`)                                                            |
+| `src/assets/images/kitchen-dark-green-siamese.jpg`                           | `9e5612f8de854258dcb2429bd755071e.jpg` | Marken-Teaser, Siamens (`mk`, `i-siam`)                                                                  |
+| `src/assets/images/material-samples.jpg`                                     | `c9d0d30a533d6084ca26af247a444995.jpg` | Intro, Materialien, Marken-CTA (`i-intro`, `i-mat`, `i-ctam`)                                            |
+| `src/assets/images/review-dark-green-country.jpg`                            | `60a14ed3f0cda3a45dbd0fc73d21cf40.jpg` | Kundenstimme 2 (`i-rv2`)                                                                                 |
+| `src/assets/images/cta-dark-green-window.jpg`                                | `d477104546e006d0680d85ed602b8ed1.jpg` | Abschluss-CTA Startseite (`i-fin`)                                                                       |
+| `src/assets/images/brand-miaubilia.jpg`                                      | `f0de93fa984448cb4d58532a43c6d9bf.jpg` | Marke Miaubilia (`i-miau`)                                                                               |
+| `src/assets/images/brand-haeckater.jpg`                                      | `8e50f2e32a2c0cb0e771ca32d630c59d.jpg` | Marke Häckater (`i-haeck`)                                                                               |
+| `src/assets/images/brand-mielze.png`                                         | `699fc83935a22bef3f8524cbd0ddbe3d.png` | Marke Mielze (`i-dark`)                                                                                  |
+| `src/assets/images/about-hero-atelier.jpg`                                   | `be3462251ec89f1bae93b606265f1937.jpg` | Über-uns-Hero (`i-uhero`)                                                                                |
+| `src/assets/images/team-herr-miez.jpg`                                       | `061d446ece68a14d5d55e26b72edf1f8.jpg` | Team: Herr Miez (`i-pm`)                                                                                 |
+| `src/assets/images/team-luna.jpg`                                            | `07eb96045e00857f79ccad69595e0285.jpg` | Team: Luna (`i-pl`)                                                                                      |
+| `src/assets/images/team-herr-kruemel.jpg`                                    | `bfc063cafce2059e9c6e607346641621.jpg` | Team: Herr Krümel (`i-pk`)                                                                               |
+| `src/assets/images/about-cta-showroom.jpg`                                   | `7382405b22cb540b8c2fa6d31b24958a.jpg` | Über-uns-CTA (`i-uct`)                                                                                   |
+| `src/assets/images/appointment-hero.jpg`                                     | `201c623a0b2f0631f5345a126443df52.jpg` | Termin-Hero (`i-thero`)                                                                                  |
+| `src/assets/images/studio-facade.jpg`                                        | `bc35583b2584c9002450e366c52aa835.jpg` | Studio-Fassade Termin (`i-tside`)                                                                        |
+| `src/assets/panoramas/sage-kitchen.jpg` (seit D3; zuvor `public/panoramas/`) | `06bce5ebc6a8c28a2e3f48d8f6eb7368.jpg` | Standbild des Rundgangs (`i-pano`); Viewer-Quelle ist seit D3 `public/panoramas/kueche-photosphere.webp` |
 
 Nicht übernommen: `fe37506e…jpg` (byte-identisches Duplikat von `c9d0d30a…jpg`), `a14cde80…png` (Oak-Foto aus dem Rundgang-Prototyp, kein Panorama), `e88c9db0…png`, `9a4dc346…png`, `fea07781…png`, `ea459897…png` (im Design nicht verwendet).
 
