@@ -1,0 +1,31 @@
+---
+import { site } from '../../data/site';
+
+interface Props {
+  title?: string | undefined;
+  description?: string | undefined;
+  noindex?: boolean | undefined;
+}
+
+const {
+  title = site.defaultTitle,
+  description = site.defaultDescription,
+  noindex = false,
+} = Astro.props;
+
+// Canonical and og:url need the real production domain (`site` in astro.config.mjs).
+// Until the domain is decided they are omitted instead of pointing to a placeholder.
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+{noindex && <meta name="robots" content="noindex" />}
+{canonical && <link rel="canonical" href={canonical} />}
+
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="de_DE" />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+{canonical && <meta property="og:url" content={canonical} />}

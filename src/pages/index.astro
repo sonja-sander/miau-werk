@@ -1,23 +1,8 @@
 ---
-import { Font } from 'astro:assets';
-import '../styles/tokens.css';
-import '../styles/base.css';
-
-const title = 'MIAU WERK – Küchenstudio mit Charakter';
+import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<html lang="de">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <Font cssVariable="--font-display" />
-    <Font cssVariable="--font-text" />
-  </head>
-  <body>
-    <main>
-      <h1>MIAU WERK</h1>
-      <p>Die Website befindet sich im Aufbau.</p>
-    </main>
-  </body>
-</html>
+<BaseLayout>
+  <h1>MIAU WERK</h1>
+  <p>Die Website befindet sich im Aufbau.</p>
+</BaseLayout>
