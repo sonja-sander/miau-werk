@@ -74,8 +74,9 @@ export const hotspots: Hotspot[] = [
       { term: 'Ausführung', value: 'Gehrung, Seiten verkleidet' },
       { term: 'Pflege', value: 'Imprägniert' },
     ],
+    // Upper part of the marble side: stays clear of the bottom controls on phones.
     yaw: -50,
-    pitch: -32,
+    pitch: -24,
   },
   {
     id: 'leuchten',

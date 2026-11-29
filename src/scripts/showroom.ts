@@ -155,7 +155,13 @@ export function initShowroom(): void {
       if (target.zoom !== undefined) viewer.zoom(target.zoom);
       return;
     }
-    void viewer.animate({ ...target, speed });
+    // animate() needs a complete position: fill in the axis that does not change.
+    const current = viewer.getPosition();
+    const position =
+      target.yaw !== undefined || target.pitch !== undefined
+        ? { yaw: target.yaw ?? current.yaw, pitch: target.pitch ?? current.pitch }
+        : {};
+    void viewer.animate({ ...position, zoom: target.zoom ?? viewer.getZoomLevel(), speed });
   }
 
   async function start() {
