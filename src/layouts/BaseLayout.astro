@@ -1,5 +1,6 @@
 ---
 import { Font } from 'astro:assets';
+import Footer from '../components/layout/Footer.astro';
 import Header from '../components/layout/Header.astro';
 import Seo from '../components/layout/Seo.astro';
 import { site } from '../data/site';
@@ -32,6 +33,7 @@ const { title, description, noindex } = Astro.props;
     <main id="main" tabindex="-1">
       <slot />
     </main>
+    <Footer />
   </body>
 </html>
 

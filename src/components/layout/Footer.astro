@@ -1,0 +1,152 @@
+---
+import { contact, footerColumns, site } from '../../data/site';
+---
+
+<footer class="ft">
+  <div class="row">
+    <div>
+      <p class="logo">{site.name}</p>
+      <p class="tagline">
+        {site.tagline[0]}
+        <br />
+        {site.tagline[1]}
+      </p>
+    </div>
+
+    {footerColumns.map((column) => (
+      <nav aria-label={column.title}>
+        <h2>{column.title}</h2>
+        <ul role="list">
+          {column.links.map((link) => (
+            <li>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    ))}
+
+    <div>
+      <h2>Kontakt</h2>
+      <address>
+        <p>
+          {contact.studio}
+          <br />
+          {contact.address}
+        </p>
+        <p>{contact.hours}</p>
+        <p class="last">
+          {contact.phone}
+          <br />
+          {contact.email}
+        </p>
+      </address>
+    </div>
+  </div>
+
+  <p class="legal">{site.legalNote}</p>
+</footer>
+
+<style>
+  .ft {
+    padding: 80px var(--gutter) var(--space-40);
+    background: var(--forest);
+    color: var(--sand);
+    font-size: var(--fs-body-sm);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr 1.3fr;
+    gap: var(--space-40);
+    max-width: var(--container);
+    margin: 0 auto;
+  }
+
+  .logo {
+    margin: 0 0 16px;
+    padding-block: var(--space-8);
+    color: var(--on-dark);
+    font-family: var(--font-display);
+    font-size: var(--fs-logo);
+    font-weight: 500;
+    letter-spacing: var(--ls-logo);
+    white-space: nowrap;
+  }
+
+  .tagline {
+    margin: 0;
+  }
+
+  h2 {
+    margin: 0 0 10px;
+    color: var(--on-dark);
+    font-family: var(--font-text);
+    font-size: inherit;
+    font-weight: 600;
+    line-height: inherit;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: block;
+    margin-bottom: var(--space-8);
+    text-decoration: none;
+  }
+
+  a:focus-visible {
+    outline-color: var(--on-dark);
+  }
+
+  address {
+    font-style: normal;
+  }
+
+  address p {
+    margin: 0 0 14px;
+  }
+
+  address .last {
+    margin: 0;
+  }
+
+  .legal {
+    max-width: var(--container);
+    margin: var(--space-56) auto 0;
+    padding-top: var(--space-20);
+    border-top: var(--stroke-hairline) solid rgba(239, 236, 226, 0.35);
+    font-size: var(--fs-small);
+  }
+
+  @media (max-width: 1023px) {
+    .ft {
+      padding: var(--space-48) var(--gutter) var(--space-32);
+    }
+
+    .row {
+      grid-template-columns: 1fr;
+      gap: var(--space-28);
+    }
+
+    a {
+      margin: 0;
+      padding: 9px 0;
+    }
+
+    h2 {
+      margin-bottom: 4px;
+    }
+  }
+
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-40) var(--space-32);
+    }
+  }
+</style>
