@@ -106,4 +106,16 @@
   /* Focus */
   --focus-ring: 2px solid var(--forest);
   --focus-offset: 3px;
+
+  /* Interaction colors (hover = slightly deeper, active = deepest) */
+  --forest-hover: #284139;
+  --forest-active: #1f342d;
+  --disabled-bg: #d9d6cc;
+  --disabled-text: #5f5c54;
+
+  /* Motion */
+  --duration-fast: 150ms;
+  --duration-default: 250ms;
+  --duration-slow: 350ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }

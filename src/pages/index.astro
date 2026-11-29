@@ -299,6 +299,33 @@ const cardPositions: Record<Collection['id'], string> = {
     margin-top: var(--head-gap);
   }
 
+  /* The whole card is clickable: the link's touch area stretches over the card */
+  .card {
+    position: relative;
+  }
+
+  .card .lnk {
+    position: static;
+  }
+
+  .card .lnk::before {
+    inset: 0;
+  }
+
+  .card h3 {
+    transition: color var(--duration-default) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card:hover h3 {
+      color: var(--forest);
+    }
+
+    .card:hover .lnk {
+      animation: lnk-underline calc(2 * var(--duration-slow)) var(--ease-out);
+    }
+  }
+
   .card-img {
     height: 460px;
     margin-bottom: var(--space-24);

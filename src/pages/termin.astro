@@ -68,7 +68,7 @@ import facadeImage from '../assets/images/studio-facade.jpg';
             Verarbeitung meiner Daten zu.
           </label>
         </div>
-        <Button class="btn-off" variant="solid" disabled aria-describedby="demo-note">
+        <Button variant="solid" disabled aria-describedby="demo-note">
           TERMIN ANFRAGEN
         </Button>
         <p class="note note-demo" id="demo-note">
@@ -166,6 +166,20 @@ import facadeImage from '../assets/images/studio-facade.jpg';
     background: transparent;
     color: var(--ink);
     font: var(--fs-field) var(--font-text);
+    transition: border-color var(--duration-default) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .f input:not([type='checkbox']):hover,
+    .f textarea:hover {
+      border-bottom-color: var(--forest);
+    }
+  }
+
+  /* Focus: forest underline plus the global focus ring */
+  .f input:not([type='checkbox']):focus,
+  .f textarea:focus {
+    border-bottom-color: var(--forest);
   }
 
   .f textarea {
@@ -199,14 +213,6 @@ import facadeImage from '../assets/images/studio-facade.jpg';
     display: inline;
     margin: 0;
     font-weight: 400;
-  }
-
-  /* Disabled demo submit button */
-  .f :global(.btn-off) {
-    border-color: #d9d6cc;
-    background: #d9d6cc;
-    color: #5f5c54;
-    cursor: not-allowed;
   }
 
   .note-demo {
@@ -253,6 +259,17 @@ import facadeImage from '../assets/images/studio-facade.jpg';
     font-size: 22px;
     list-style: none;
     cursor: pointer;
+    transition: color var(--duration-default) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    summary:hover {
+      color: var(--forest);
+    }
+  }
+
+  summary:active {
+    color: var(--forest-active);
   }
 
   summary::-webkit-details-marker {

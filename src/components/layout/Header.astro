@@ -86,6 +86,7 @@ const current = (href: string) => (isCurrentPath(path, href) ? 'page' : undefine
     letter-spacing: var(--ls-logo);
     white-space: nowrap;
     text-decoration: none;
+    transition: color var(--duration-default) var(--ease-out);
   }
 
   .nav ul {
@@ -97,17 +98,51 @@ const current = (href: string) => (isCurrentPath(path, href) ? 'page' : undefine
   }
 
   .nav a {
+    position: relative;
     display: block;
-    padding: 6px 0;
-    border-bottom: var(--stroke-hairline) solid transparent;
+    padding: 6px 0 7px;
     font-family: var(--font-display);
     font-size: var(--fs-nav);
     text-decoration: none;
+    transition: color var(--duration-default) var(--ease-out);
+  }
+
+  /* Underline: grows from the left on hover, always shown for the current page */
+  .nav a::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: var(--stroke-hairline);
+    background: var(--forest);
+    content: '';
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration-slow) var(--ease-out);
   }
 
   .nav a[aria-current='page'] {
-    border-bottom-color: var(--forest);
     font-weight: 500;
+  }
+
+  .nav a[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .logo:hover,
+    .nav a:hover {
+      color: var(--forest);
+    }
+
+    .nav a:hover::after {
+      transform: scaleX(1);
+    }
+  }
+
+  .logo:active,
+  .nav a:active {
+    color: var(--forest-active);
   }
 
   .cta {
@@ -153,8 +188,23 @@ const current = (href: string) => (isCurrentPath(path, href) ? 'page' : undefine
       height: 2px;
       background: var(--ink);
       transition:
-        transform 0.25s,
-        opacity 0.2s;
+        transform var(--duration-default) var(--ease-out),
+        opacity var(--duration-fast) var(--ease-out),
+        background-color var(--duration-default) var(--ease-out);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .burger:hover .bar {
+        background: var(--forest);
+      }
+
+      .mmenu a:not(.mmenu-cta):hover {
+        color: var(--forest);
+      }
+    }
+
+    .mmenu a:not(.mmenu-cta):active {
+      color: var(--forest-active);
     }
 
     .menu[open] .bar:nth-of-type(2) {
@@ -194,6 +244,7 @@ const current = (href: string) => (isCurrentPath(path, href) ? 'page' : undefine
       font-size: 22px;
       font-weight: 400;
       text-decoration: none;
+      transition: color var(--duration-default) var(--ease-out);
     }
 
     .mmenu a[aria-current='page']:not(.mmenu-cta) {

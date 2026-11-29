@@ -95,8 +95,26 @@ import { contact, footerColumns, site } from '../../data/site';
 
   a {
     display: block;
+    width: fit-content;
     margin-bottom: var(--space-8);
-    text-decoration: none;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: var(--stroke-hairline);
+    text-underline-offset: 4px;
+    transition:
+      color var(--duration-default) var(--ease-out),
+      text-decoration-color var(--duration-default) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    a:hover {
+      color: var(--on-dark);
+      text-decoration-color: currentColor;
+    }
+  }
+
+  a:active {
+    color: var(--on-dark);
   }
 
   a:focus-visible {
