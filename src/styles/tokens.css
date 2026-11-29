@@ -1,0 +1,109 @@
+/*
+ * MIAU WERK design tokens.
+ * Source of truth: docs/design/ds/miauwerk/tokens.json and the responsive
+ * system in docs/design/Main.dc.html. Fluid values scale between a 390 px
+ * and a 1440 px viewport.
+ *
+ * Font families (--font-display, --font-text) are provided by the Astro
+ * Fonts API (see astro.config.mjs) through the <Font /> component.
+ *
+ * Breakpoints (used as literal media queries, custom properties do not work there):
+ *   lg ≤ 1199px · steps ≤ 1099px · md ≤ 1023px · sm ≤ 767px
+ */
+:root {
+  /* Color */
+  --paper: #fafaf8;
+  --ink: #171717;
+  --forest: #314e44;
+  --sage: #8c9b85;
+  --sand: #efece2;
+  --champagne: #d7c89d;
+  --brass: #b79b56;
+  --umber: #302e25;
+  --on-dark: #ffffff;
+  --footer-line: #4a4a44;
+  --photo-scrim: rgba(23, 23, 23, 0.38);
+  --photo-scrim-strong: rgba(23, 23, 23, 0.5);
+
+  /* Fixed spacing scale */
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-18: 18px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-28: 28px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-56: 56px;
+  --space-64: 64px;
+  --space-72: 72px;
+  --space-80: 80px;
+  --space-120: 120px;
+  --space-140: 140px;
+
+  /* Fluid layout spacing */
+  --gutter: clamp(20px, 4.5vw, 56px);
+  --sec-compact: clamp(48px, 5vw, 64px);
+  --sec-default: clamp(64px, 7vw, 96px);
+  --sec-spacious: clamp(88px, 10vw, 140px);
+  --head-gap: clamp(40px, 4.5vw, 64px);
+  --box-pad: clamp(32px, 4vw, 56px);
+  --overlap: clamp(60px, 6.5vw, 96px);
+
+  /* Layout */
+  --container: 1240px;
+  --page-max: 1440px;
+  --header-height: 88px;
+  --rule-width: 100px;
+
+  /* Radius – the brand is rectangular, circles only */
+  --radius-none: 0;
+  --radius-round: 50%;
+
+  /* Stroke */
+  --stroke-hairline: 1px;
+  --stroke-logo: 2px;
+  --stroke-note: 3px;
+  --stroke-rule: 4px;
+  --stroke-ring: 30px;
+
+  /* Fluid type sizes */
+  --fs-h1: clamp(42px, 2.9vw + 30px, 72px);
+  --fs-hero: clamp(42px, 2.6vw + 30px, 68px);
+  --fs-h2xl: clamp(34px, 2.2vw + 24.5px, 56px);
+  --fs-h2: clamp(34px, 1.6vw + 27px, 50px);
+  --fs-h2s: clamp(28px, 1vw + 25px, 40px);
+  --fs-h3: clamp(24px, 0.6vw + 21.5px, 30px);
+
+  /* Fixed type sizes */
+  --fs-h2-feature: 46px;
+  --fs-h2-statement: 44px;
+  --fs-step-number: 64px;
+  --fs-step-title: 22px;
+  --fs-logo: 22px;
+  --fs-partner-mark: 26px;
+  --fs-nav: 14px;
+  --fs-button: 13px;
+  --fs-eyebrow: 12px;
+  --fs-body: 17px;
+  --fs-body-sm: 15px;
+  --fs-caption: 14px;
+  --fs-small: 13px;
+  --fs-field: 16px;
+
+  /* Line height */
+  --lh-display: 1.08;
+  --lh-heading: 1.14;
+  --lh-heading-3: 1.25;
+  --lh-body: 1.75;
+
+  /* Letter spacing */
+  --ls-logo: 0.32em;
+  --ls-partner-mark: 0.3em;
+  --ls-caps: 0.14em;
+
+  /* Focus */
+  --focus-ring: 2px solid var(--forest);
+  --focus-offset: 3px;
+}

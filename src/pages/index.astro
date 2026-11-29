@@ -1,4 +1,8 @@
 ---
+import { Font } from 'astro:assets';
+import '../styles/tokens.css';
+import '../styles/base.css';
+
 const title = 'MIAU WERK – Küchenstudio mit Charakter';
 ---
 
@@ -7,6 +11,8 @@ const title = 'MIAU WERK – Küchenstudio mit Charakter';
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    <Font cssVariable="--font-display" />
+    <Font cssVariable="--font-text" />
   </head>
   <body>
     <main>
