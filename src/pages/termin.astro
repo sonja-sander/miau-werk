@@ -1,0 +1,325 @@
+---
+import PageHero from '../components/sections/PageHero.astro';
+import Button from '../components/ui/Button.astro';
+import Photo from '../components/ui/Photo.astro';
+import { faq } from '../data/faq';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import heroImage from '../assets/images/appointment-hero.jpg';
+import facadeImage from '../assets/images/studio-facade.jpg';
+---
+
+<BaseLayout
+  title="Terminvereinbarung – MIAU WERK"
+  description="Beratungstermin bei MIAU WERK anfragen: Kontakt, Öffnungszeiten und Antworten auf häufige Fragen rund um das Beratungsgespräch."
+>
+  <PageHero
+    image={heroImage}
+    alt="Eine graue Kartäuserkatze sitzt im Planungsstudio auf dem Arbeitstisch neben Grundrissen und Materialmustern"
+    label="Terminvereinbarung"
+    position="50% 40%"
+    sm={{ position: '62% 40%' }}
+  >
+    <Fragment slot="title">
+      Gemeinsam <br />
+      zur Traumküche.
+    </Fragment>
+  </PageHero>
+
+  <section class="sec" aria-labelledby="form-title">
+    <div class="wrap fx">
+      <!-- Demo form: the submit button is disabled and nothing is sent. -->
+      <form class="f" aria-labelledby="form-title" aria-describedby="demo-note">
+        <h2 id="form-title" class="h2s">
+          Termin anfragen
+        </h2>
+        <p class="f-intro">Wir melden uns innerhalb von 24 Stunden und bestätigen Ihren Termin.</p>
+        <div class="two">
+          <div>
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" autocomplete="name" />
+          </div>
+          <div>
+            <label for="email">E-Mail-Adresse</label>
+            <input type="email" id="email" name="email" autocomplete="email" />
+          </div>
+        </div>
+        <label for="phone">
+          Telefonnummer <small>(optional)</small>
+        </label>
+        <input type="tel" id="phone" name="phone" autocomplete="tel" />
+        <div class="two">
+          <div>
+            <label for="date">Wunschtermin</label>
+            <input type="text" id="date" name="date" placeholder="TT.MM.JJJJ" />
+          </div>
+          <div>
+            <label for="time">Uhrzeit</label>
+            <input type="text" id="time" name="time" placeholder="z. B. vormittags" />
+          </div>
+        </div>
+        <label for="message">
+          Ihre Nachricht <small>(optional)</small>
+        </label>
+        <textarea id="message" name="message" placeholder="Raumgröße, Wünsche, Fragen …"></textarea>
+        <div class="chk">
+          <input type="checkbox" id="privacy" name="privacy" />
+          <label for="privacy">
+            Ich habe die <a href="/datenschutz">Datenschutzerklärung</a> gelesen und stimme der
+            Verarbeitung meiner Daten zu.
+          </label>
+        </div>
+        <Button class="btn-off" variant="solid" disabled aria-describedby="demo-note">
+          TERMIN ANFRAGEN
+        </Button>
+        <p class="note note-demo" id="demo-note">
+          MIAU WERK ist ein fiktives Küchenstudio und ein Portfolio-Projekt. Das Formular ist
+          deaktiviert, es werden keine Anfragen versendet.
+        </p>
+      </form>
+
+      <aside aria-labelledby="contact-title">
+        <Photo
+          class="aside-img"
+          src={facadeImage}
+          alt="Fassade des Küchenstudios MIAU WERK mit Rundbogenfenster und Blick in die Ausstellung"
+          position="100% 50%"
+          sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 400px"
+        />
+        <h3 id="contact-title">Kontakt</h3>
+        <p>
+          <b>MIAU WERK · Küchenstudio Heidelberg</b>Musterstraße 12
+          <br />
+          69117 Heidelberg (Platzhalter)
+        </p>
+        <p>
+          <b>Öffnungszeiten</b>Mo–Fr 10–18 Uhr
+          <br />
+          Sa nach Vereinbarung
+        </p>
+        <p>
+          <b>Telefon &amp; E-Mail</b>06221 000000 (Platzhalter)
+          <br />
+          hallo@miau-werk.example
+        </p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="faq-title">
+    <div class="wrap">
+      <p class="lbl">Häufige Fragen</p>
+      <h2 id="faq-title">
+        Gut vorbereitet
+        <br />
+        zum Termin.
+      </h2>
+      <div class="faq">
+        {faq.map((item, index) => (
+          <details open={index === 0}>
+            <summary>{item.question}</summary>
+            <p>{item.answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Form (7 columns) and contact aside (4 columns) */
+  .fx {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--space-24);
+    align-items: start;
+  }
+
+  .f {
+    grid-column: 1 / 8;
+    padding: var(--space-56);
+    background: #fff;
+  }
+
+  .f-intro {
+    font-size: var(--fs-body-sm);
+  }
+
+  .f label {
+    display: block;
+    margin-top: 22px;
+    font-size: var(--fs-caption);
+    font-weight: 600;
+  }
+
+  .f label small {
+    font-size: var(--fs-small);
+    font-weight: 400;
+  }
+
+  .f input:not([type='checkbox']),
+  .f textarea {
+    width: 100%;
+    padding: 10px 0;
+    border: 0;
+    border-bottom: var(--stroke-hairline) solid var(--ink);
+    border-radius: var(--radius-none);
+    background: transparent;
+    color: var(--ink);
+    font: var(--fs-field) var(--font-text);
+  }
+
+  .f textarea {
+    height: 100px;
+    resize: vertical;
+  }
+
+  .two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--space-32);
+  }
+
+  .chk {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin: var(--space-28) 0 var(--space-20);
+    font-size: var(--fs-caption);
+  }
+
+  .chk input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 3px 3px 3px 4px; /* the design keeps the browser's default checkbox margins */
+    accent-color: var(--forest);
+  }
+
+  .f .chk label {
+    display: inline;
+    margin: 0;
+    font-weight: 400;
+  }
+
+  /* Disabled demo submit button */
+  .f :global(.btn-off) {
+    border-color: #d9d6cc;
+    background: #d9d6cc;
+    color: #5f5c54;
+    cursor: not-allowed;
+  }
+
+  .note-demo {
+    margin-top: 16px;
+  }
+
+  aside {
+    grid-column: 9 / 13;
+  }
+
+  .aside-img {
+    height: 360px;
+    margin-bottom: var(--space-32);
+  }
+
+  aside p {
+    margin: 0 0 var(--space-18);
+    font-size: var(--fs-body-sm);
+  }
+
+  aside b {
+    display: block;
+    font-weight: 600;
+  }
+
+  /* FAQ accordion (native details, works without JavaScript) */
+  .faq {
+    max-width: 860px;
+    margin-top: var(--space-48);
+  }
+
+  details {
+    border-bottom: var(--stroke-hairline) solid var(--ink);
+  }
+
+  details:first-of-type {
+    border-top: var(--stroke-hairline) solid var(--ink);
+  }
+
+  summary {
+    position: relative;
+    padding: var(--space-24) var(--space-40) var(--space-24) 0;
+    font-family: var(--font-display);
+    font-size: 22px;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    position: absolute;
+    top: 18px;
+    right: 4px;
+    color: var(--forest);
+    font-size: 30px;
+    font-weight: 300;
+    content: '+';
+  }
+
+  details[open] summary::after {
+    content: '–';
+  }
+
+  details p {
+    max-width: 720px;
+    margin: 0 0 var(--space-24);
+  }
+
+  @media (max-width: 1023px) {
+    .fx {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .f {
+      align-self: stretch;
+      padding: var(--space-28) var(--space-20);
+    }
+
+    .two {
+      grid-template-columns: 1fr;
+    }
+
+    aside {
+      align-self: stretch;
+      margin-top: var(--space-48);
+    }
+
+    summary {
+      font-size: 19px;
+    }
+  }
+
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .two {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    aside {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-32);
+      align-items: start;
+    }
+
+    .aside-img {
+      grid-row: span 4;
+      height: 100%;
+      min-height: 320px;
+      margin: 0;
+    }
+  }
+</style>
