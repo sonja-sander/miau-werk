@@ -241,7 +241,23 @@ const viewerConfig = JSON.stringify({ src: panorama.src, start: panorama.start, 
   </section>
 </BaseLayout>
 
+<script>
+  import { initShowroom } from '../scripts/showroom';
+
+  initShowroom();
+</script>
+
 <style>
+  /* Photo Sphere Viewer brings its own loader and error overlay; this page uses its own states. */
+  .viewer :global(.psv-loader-container),
+  .viewer :global(.psv-overlay) {
+    display: none !important;
+  }
+
+  .viewer :global(.psv-container) {
+    background: transparent;
+  }
+
   .vr {
     position: relative;
     height: 100vh;

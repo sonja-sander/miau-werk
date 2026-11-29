@@ -1,0 +1,186 @@
+/**
+ * 360° showroom: Photo Sphere Viewer with custom controls and material hotspots.
+ *
+ * - Photo Sphere Viewer and Three.js are loaded with dynamic imports, only here.
+ * - States on #viewer[data-state]: idle → loading → ready | error | unsupported.
+ * - Keyboard (while the viewer has focus): arrow keys look around, +/- zoom, Home resets.
+ * - Lifecycle: the viewer (WebGL context) is destroyed on `pagehide` and recreated on
+ *   `pageshow` when the page comes back from the back-forward cache.
+ */
+import type { Viewer } from '@photo-sphere-viewer/core';
+import type { Hotspot, ViewAngle } from '../data/showroom';
+
+interface ShowroomConfig {
+  src: string;
+  start: ViewAngle & { zoom: number };
+  hotspots: Hotspot[];
+}
+
+type State = 'idle' | 'loading' | 'ready' | 'error' | 'unsupported';
+
+const toRad = (degrees: number) => (degrees * Math.PI) / 180;
+const toDeg = (radians: number) => (radians * 180) / Math.PI;
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Keyboard steps. */
+const YAW_STEP = 15;
+const PITCH_STEP = 10;
+const ZOOM_STEP = 15;
+
+function supportsWebGL2(): boolean {
+  try {
+    return document.createElement('canvas').getContext('webgl2') !== null;
+  } catch {
+    return false;
+  }
+}
+
+export function initShowroom(): void {
+  const root = document.querySelector<HTMLElement>('#viewer');
+  const tour = root?.closest('section');
+  if (!root || !tour || !root.dataset['config']) return;
+  const viewerRoot = root;
+  const config = JSON.parse(root.dataset['config']) as ShowroomConfig;
+
+  let viewer: Viewer | null = null;
+  let generation = 0;
+
+  function setState(state: State, message?: string) {
+    viewerRoot.dataset['state'] = state;
+    for (const panel of tour?.querySelectorAll<HTMLElement>('[data-status]') ?? []) {
+      panel.hidden = panel.dataset['status'] !== state;
+    }
+    if (message) {
+      const text = tour?.querySelector('[data-error-text]');
+      if (text) text.textContent = message;
+    }
+    tour?.dispatchEvent(new CustomEvent('showroom:state', { detail: state }));
+  }
+
+  /** Mirrors the camera on the element (used by the controls and by tests). */
+  function syncCamera() {
+    if (!viewer) return;
+    const { yaw, pitch } = viewer.getPosition();
+    viewerRoot.dataset['yaw'] = toDeg(yaw).toFixed(1);
+    viewerRoot.dataset['pitch'] = toDeg(pitch).toFixed(1);
+    viewerRoot.dataset['zoom'] = String(Math.round(viewer.getZoomLevel()));
+  }
+
+  /** Moves the camera, animated unless reduced motion is requested. */
+  function moveTo(target: { yaw?: number; pitch?: number; zoom?: number }, speed = 400) {
+    if (!viewer) return;
+    if (prefersReducedMotion()) {
+      if (target.yaw !== undefined || target.pitch !== undefined) {
+        const current = viewer.getPosition();
+        viewer.rotate({ yaw: target.yaw ?? current.yaw, pitch: target.pitch ?? current.pitch });
+      }
+      if (target.zoom !== undefined) viewer.zoom(target.zoom);
+      return;
+    }
+    void viewer.animate({ ...target, speed });
+  }
+
+  async function start() {
+    if (viewer || viewerRoot.dataset['state'] === 'loading') return;
+    if (!supportsWebGL2()) {
+      setState('unsupported');
+      return;
+    }
+    setState('loading');
+    const run = ++generation;
+    try {
+      const [{ Viewer: PhotoSphereViewer }] = await Promise.all([
+        import('@photo-sphere-viewer/core'),
+        import('@photo-sphere-viewer/core/index.css'),
+      ]);
+      if (run !== generation) return; // destroyed while loading
+      const instance = new PhotoSphereViewer({
+        container: viewerRoot,
+        panorama: config.src,
+        navbar: false,
+        loadingTxt: '',
+        keyboard: false,
+        mousewheel: true,
+        mousewheelCtrlKey: false,
+        touchmoveTwoFingers: false,
+        defaultYaw: toRad(config.start.yaw),
+        defaultPitch: toRad(config.start.pitch),
+        defaultZoomLvl: config.start.zoom,
+        minFov: 30,
+        maxFov: 90,
+      });
+      viewer = instance;
+      instance.addEventListener(
+        'ready',
+        () => {
+          syncCamera();
+          setState('ready');
+        },
+        { once: true },
+      );
+      instance.addEventListener('panorama-error', () => {
+        destroy();
+        setState('error', 'Das Panorama konnte nicht geladen werden.');
+      });
+      instance.addEventListener('position-updated', syncCamera);
+      instance.addEventListener('zoom-updated', syncCamera);
+    } catch (error) {
+      destroy();
+      const unsupported = error instanceof Error && /webgl/i.test(error.message);
+      setState(unsupported ? 'unsupported' : 'error');
+    }
+  }
+
+  function destroy() {
+    generation++;
+    viewer?.destroy();
+    viewer = null;
+    viewerRoot.replaceChildren();
+    if (viewerRoot.dataset['state'] !== 'error' && viewerRoot.dataset['state'] !== 'unsupported') {
+      setState('idle');
+    }
+  }
+
+  // Keyboard navigation while the viewer itself has focus.
+  viewerRoot.addEventListener('keydown', (event) => {
+    if (!viewer || event.target !== viewerRoot) return;
+    const { yaw, pitch } = viewer.getPosition();
+    const zoom = viewer.getZoomLevel();
+    const actions: Record<string, () => void> = {
+      ArrowLeft: () => moveTo({ yaw: yaw - toRad(YAW_STEP) }, 250),
+      ArrowRight: () => moveTo({ yaw: yaw + toRad(YAW_STEP) }, 250),
+      ArrowUp: () => moveTo({ pitch: pitch + toRad(PITCH_STEP) }, 250),
+      ArrowDown: () => moveTo({ pitch: pitch - toRad(PITCH_STEP) }, 250),
+      '+': () => moveTo({ zoom: Math.min(100, zoom + ZOOM_STEP) }, 250),
+      '=': () => moveTo({ zoom: Math.min(100, zoom + ZOOM_STEP) }, 250),
+      '-': () => moveTo({ zoom: Math.max(0, zoom - ZOOM_STEP) }, 250),
+      Home: () => reset(),
+    };
+    const action = actions[event.key];
+    if (action) {
+      event.preventDefault();
+      action();
+    }
+  });
+
+  function reset() {
+    moveTo(
+      { yaw: toRad(config.start.yaw), pitch: toRad(config.start.pitch), zoom: config.start.zoom },
+      600,
+    );
+  }
+
+  tour.querySelector('[data-action="retry"]')?.addEventListener('click', () => {
+    destroy();
+    setState('idle');
+    void start();
+  });
+
+  // Back-forward cache: release WebGL on leave, rebuild when the page is restored.
+  window.addEventListener('pagehide', () => destroy());
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) void start();
+  });
+
+  void start();
+}
