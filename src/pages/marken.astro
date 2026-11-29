@@ -1,0 +1,298 @@
+---
+import type { ComponentProps } from 'astro/types';
+import ImageCta from '../components/sections/ImageCta.astro';
+import PageHero from '../components/sections/PageHero.astro';
+import Button from '../components/ui/Button.astro';
+import Photo from '../components/ui/Photo.astro';
+import { brands, type Brand } from '../data/brands';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ivoryImage from '../assets/images/collection-ivory.png';
+import materialImage from '../assets/images/material-samples.jpg';
+
+type Crop = Pick<ComponentProps<typeof Photo>, 'position' | 'size'>;
+
+/** Photo crops of the brand cards from the design. */
+const cardCrops: Record<Brand['name'], Crop> = {
+  Miaubilia: { position: '55% 55%' },
+  Häckater: { position: '55% 50%' },
+  Mielze: { position: '92% 62%', size: '220%' },
+  Siamens: { position: '84% 55%', size: '175% auto' },
+};
+
+const groups = [
+  { title: 'Küchenmöbel & Design', range: '01 – 02', group: 'furniture' },
+  { title: 'Küchengeräte & Technik', range: '03 – 04', group: 'appliances' },
+] as const;
+---
+
+<BaseLayout
+  title="Marken – MIAU WERK"
+  description="Die Partner von MIAU WERK: zwei Hersteller für Küchenmöbel und Design, zwei für Küchengeräte und Technik."
+>
+  <PageHero
+    image={ivoryImage}
+    alt="Helle Küche mit Kochinsel, Eichenholz und Fensterbank"
+    label="Unsere Partner"
+    position="50% 55%"
+  >
+    <Fragment slot="title">
+      Starke Partner.
+      <br />
+      Perfekte Küchen.
+    </Fragment>
+  </PageHero>
+
+  <section class="sec" aria-labelledby="brands-title">
+    <div class="wrap intro">
+      <div class="intro-l">
+        <p class="lbl">Herstellerübersicht</p>
+        <h2 id="brands-title">
+          Vier Marken.
+          <br />
+          Ein Anspruch.
+        </h2>
+      </div>
+      <div class="intro-r">
+        <p class="lead">
+          Vier Hersteller, die sich ergänzen: zwei für Möbel und Design, zwei für die Technik
+          dahinter. So entsteht aus jeder Planung eine stimmige Küche.
+        </p>
+      </div>
+    </div>
+
+    <div class="wrap groups">
+      {groups.map((group) => (
+        <section class="group" aria-labelledby={`group-${group.group}`}>
+          <div class="grp">
+            <h3 id={`group-${group.group}`}>{group.title}</h3>
+            <span>{group.range}</span>
+          </div>
+          <div class="bgrid">
+            {brands
+              .filter((brand) => brand.group === group.group)
+              .map((brand) => (
+                <article class="br">
+                  <Photo
+                    class="br-img"
+                    src={brand.image}
+                    alt={brand.alt}
+                    position={cardCrops[brand.name]?.position}
+                    size={cardCrops[brand.name]?.size}
+                    sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 600px"
+                  />
+                  <div class="bd">
+                    <p class="cat">{brand.category}</p>
+                    <h4 class="wm">{brand.name}</h4>
+                    <p class="claim">{brand.claim}</p>
+                    <p>{brand.description}</p>
+                    <ul class="foc" aria-label="Schwerpunkte">
+                      {brand.focus.map((item) => (
+                        <li>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </article>
+              ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  </section>
+
+  <ImageCta
+    image={materialImage}
+    alt="Materialmuster auf Marmor: Eichenfront mit Griff, Messingknäufe, Musterkachel und Schrauben"
+    position="50% 60%"
+    labelledby="cta-title"
+  >
+    <p class="lbl">Qualität, die man spürt</p>
+    <h2 id="cta-title">
+      Gemeinsam zum
+      <br />
+      Lieblingsplatz.
+    </h2>
+    <p>
+      Die schönsten Küchen entstehen, wenn Design, Qualität und Technik perfekt zusammenspielen. Wir
+      helfen Ihnen, die richtige Kombination zu finden.
+    </p>
+    <Button variant="light" href="/termin">
+      BERATUNGSTERMIN VEREINBAREN
+    </Button>
+  </ImageCta>
+</BaseLayout>
+
+<style>
+  .intro {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--space-24);
+    align-items: start;
+  }
+
+  .intro-l {
+    grid-column: 1 / 7;
+  }
+
+  .intro-r {
+    grid-column: 7 / 13;
+  }
+
+  .groups {
+    margin-top: var(--sec-default);
+  }
+
+  /* Group header with hairline */
+  .grp {
+    display: flex;
+    gap: var(--space-24);
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 96px 0 48px;
+    padding-bottom: 16px;
+    border-bottom: var(--stroke-hairline) solid var(--ink);
+  }
+
+  .group:first-child .grp {
+    margin-top: 0;
+  }
+
+  .grp h3 {
+    margin: 0;
+  }
+
+  .grp span {
+    font-size: var(--fs-caption);
+  }
+
+  /* Brand cards */
+  .bgrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-40);
+  }
+
+  .br {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+  }
+
+  .br-img {
+    height: 460px;
+  }
+
+  .bd {
+    padding: 40px 40px 44px;
+  }
+
+  .bd p {
+    font-size: 16px;
+  }
+
+  .bd .cat {
+    margin: 0 0 var(--space-18);
+    color: var(--umber);
+    font-size: var(--fs-eyebrow);
+    letter-spacing: var(--ls-caps);
+    text-transform: uppercase;
+  }
+
+  .wm {
+    display: block;
+    margin: 0 0 var(--space-8);
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: var(--ls-partner-mark);
+    text-transform: uppercase;
+  }
+
+  .bd .claim {
+    margin: 0 0 var(--space-20);
+    color: var(--forest);
+    font-family: var(--font-display);
+    font-size: 20px;
+  }
+
+  .foc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    margin: var(--space-20) 0 1em; /* the design keeps the default list bottom margin */
+    padding: 0;
+    list-style: none;
+  }
+
+  .foc li {
+    padding: 4px var(--space-12);
+    border: var(--stroke-hairline) solid var(--ink);
+    font-size: var(--fs-small);
+  }
+
+  @media (max-width: 1023px) {
+    .intro {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .grp {
+      flex-direction: column;
+      gap: 4px;
+      margin: 64px 0 32px;
+    }
+
+    .bgrid {
+      grid-template-columns: 1fr;
+      gap: var(--space-32);
+    }
+
+    .br {
+      background: transparent;
+    }
+
+    .br-img {
+      width: calc(100% + 2 * var(--gutter));
+      max-width: none;
+      height: 340px;
+      margin: 0 calc(-1 * var(--gutter));
+    }
+
+    .bd {
+      position: relative;
+      margin-top: -60px;
+      padding: 32px 24px 36px;
+      background: #fff;
+    }
+
+    .wm {
+      font-size: 22px;
+    }
+  }
+
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .bgrid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-24);
+    }
+
+    .br {
+      background: #fff;
+    }
+
+    .br-img {
+      width: 100%;
+      height: 300px;
+      margin: 0;
+    }
+
+    .bd {
+      margin-top: 0;
+      padding: 32px 28px 36px;
+    }
+
+    .wm {
+      font-size: 24px;
+    }
+  }
+</style>
