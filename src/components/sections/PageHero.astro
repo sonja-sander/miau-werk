@@ -1,0 +1,85 @@
+---
+/**
+ * Sub page hero: darkened full-width photo with eyebrow, h1 and optional
+ * buttons at the bottom left (design class .phero).
+ */
+import type { ComponentProps } from 'astro/types';
+import Photo from '../ui/Photo.astro';
+
+type PhotoProps = ComponentProps<typeof Photo>;
+
+interface Props {
+  image: PhotoProps['src'];
+  alt: string;
+  label: string;
+  position?: PhotoProps['position'];
+  sm?: PhotoProps['sm'];
+}
+
+const { image, alt, label, position, sm } = Astro.props;
+---
+
+<section class="phero" aria-labelledby="page-title">
+  <Photo
+    class="phero-img"
+    src={image}
+    alt={alt}
+    position={position}
+    sm={sm}
+    sizes="100vw"
+    priority
+  />
+  <div class="in dk">
+    <p class="lbl">{label}</p>
+    <h1 id="page-title">
+      <slot name="title" />
+    </h1>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .phero {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    height: 560px;
+  }
+
+  .phero-img {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Darkening scrim so the white headline reads on the photo */
+  .phero::after {
+    position: absolute;
+    inset: 0;
+    background: var(--photo-scrim-strong);
+    content: '';
+  }
+
+  .in {
+    position: relative;
+    z-index: 1;
+    box-sizing: content-box;
+    width: 100%;
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: 0 var(--gutter) 72px;
+  }
+
+  .in :global(.btns) {
+    margin-top: var(--space-28);
+  }
+
+  @media (max-width: 1023px) {
+    .phero {
+      height: 480px;
+    }
+
+    .in {
+      padding: 0 var(--gutter) var(--space-40);
+    }
+  }
+</style>

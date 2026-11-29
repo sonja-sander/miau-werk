@@ -1,0 +1,356 @@
+---
+import ImageCta from '../components/sections/ImageCta.astro';
+import Overlap from '../components/sections/Overlap.astro';
+import PageHero from '../components/sections/PageHero.astro';
+import Button from '../components/ui/Button.astro';
+import Photo from '../components/ui/Photo.astro';
+import { collections, type Collection } from '../data/collections';
+import { contact } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import oakImage from '../assets/images/collection-oak.jpg';
+import sageImage from '../assets/images/collection-sage.jpg';
+import materialImage from '../assets/images/material-samples.jpg';
+
+/** Photo crops of the collection rows (design background-position per collection). */
+const rowPositions: Record<Collection['id'], string> = {
+  sage: '55% 50%',
+  ivory: '35% 50%',
+  oak: '65% 55%',
+};
+
+const materials = [
+  { name: 'Holz', detail: 'Eiche natur, geölt' },
+  { name: 'Naturstein', detail: 'Marmor & Travertin' },
+  { name: 'Keramik', detail: 'Robust & pflegeleicht' },
+  { name: 'Messing', detail: 'Mit schöner Patina' },
+];
+---
+
+<BaseLayout
+  title="Küchenausstellung – MIAU WERK"
+  description="Die Küchenausstellung von MIAU WERK in Heidelberg: Sage, Ivory und Oak Collection zum Anfassen, Öffnungszeiten und 360°-Rundgang."
+>
+  <PageHero
+    image={sageImage}
+    alt="Ausstellungsküche in Salbeigrün mit Marmorinsel"
+    label="Küchenausstellung Heidelberg"
+    position="50% 55%"
+  >
+    <Fragment slot="title">
+      Küchen, <br />
+      die begeistern.
+    </Fragment>
+    <div class="btns">
+      <Button variant="light" href="/rundgang">
+        360°-RUNDGANG STARTEN
+      </Button>
+      <Button href="/termin">BESUCH VEREINBAREN</Button>
+    </div>
+  </PageHero>
+
+  <section class="sec" aria-labelledby="welcome-title">
+    <div class="wrap two">
+      <div class="two-l">
+        <h2 id="welcome-title">
+          Willkommen in
+          <br />
+          unserer Ausstellung.
+        </h2>
+      </div>
+      <div class="two-r">
+        <p class="lead">
+          Auf unserer Ausstellungsfläche in Heidelberg stehen Küchen, die Sie anfassen, öffnen und
+          ausprobieren können. Fronten, Arbeitsplatten und Armaturen erleben Sie im Original – bei
+          Tageslicht und in Ruhe.
+        </p>
+        <p>
+          Nehmen Sie sich Zeit zum Stöbern oder vereinbaren Sie einen Termin, bei dem wir Sie
+          persönlich durch die Kollektionen führen.
+        </p>
+        <dl class="dl">
+          <div>
+            <dt>Öffnungszeiten</dt>
+            <dd>{contact.hours}</dd>
+          </div>
+          <div>
+            <dt>Adresse</dt>
+            <dd>{contact.address}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="collections-title">
+    <div class="wrap">
+      <p class="lbl">Drei Kollektionen</p>
+      <h2 id="collections-title">Finden Sie Ihren Stil.</h2>
+      {collections.map((collection, index) => (
+        <article
+          id={collection.id}
+          class:list={['col', { 'col--rev': index % 2 === 1 }]}
+          aria-labelledby={`${collection.id}-title`}
+        >
+          <Photo
+            class="col-img"
+            src={collection.image}
+            alt={collection.alt}
+            position={rowPositions[collection.id]}
+            sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 720px"
+          />
+          <div class="col-tx">
+            <p class="lbl">{collection.label}</p>
+            <h2 id={`${collection.id}-title`} class="col-title">
+              {collection.name}
+            </h2>
+            <p class="col-style">{collection.style}</p>
+            <p>{collection.description}</p>
+            <dl class="dl">
+              {collection.specs.map((spec) => (
+                <div>
+                  <dt>{spec.term}</dt>
+                  <dd>{spec.value}</dd>
+                </div>
+              ))}
+            </dl>
+            {collection.hasTour ? (
+              <a class="lnk" href="/rundgang">
+                Im 360°-Rundgang ansehen
+              </a>
+            ) : (
+              <span class="lnk lnk--soon">360°-Rundgang folgt bald</span>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="materials-title">
+    <Overlap
+      image={materialImage}
+      alt="Materialmuster auf einer Marmorarbeitsplatte: Eichenfront mit Griff, Messingknäufe, Musterkachel und Schrauben vor einer Vitrine mit Riffelglas"
+      imageSide="left"
+      position="50% 60%"
+    >
+      <p class="lbl">Materialien &amp; Designphilosophie</p>
+      <h2 id="materials-title">
+        Echte Materialien.
+        <br />
+        Ehrliches Design.
+      </h2>
+      <p class="lead copy">Materialien, die man spürt und die in Würde altern.</p>
+      <ul class="mlist" role="list">
+        {materials.map((material) => (
+          <li>
+            <b>{material.name}</b>
+            <small>{material.detail}</small>
+          </li>
+        ))}
+      </ul>
+    </Overlap>
+  </section>
+
+  <ImageCta
+    image={oakImage}
+    alt="Helle Eichenküche mit Travertin-Arbeitsplatte und großem Sprossenfenster, eine rote Katze liegt neben einem Hausmodell auf der Arbeitsfläche"
+    position="50% 50%"
+    labelledby="visit-title"
+  >
+    <p class="lbl">Lieber persönlich?</p>
+    <h2 id="visit-title">
+      Erleben Sie Küchen
+      <br />
+      zum Anfassen.
+    </h2>
+    <p>
+      Besuchen Sie uns in Heidelberg. Wir führen Sie durch die Ausstellung und nehmen uns Zeit für
+      Ihre Fragen.
+    </p>
+    <Button variant="light" href="/termin">
+      BERATUNGSTERMIN VEREINBAREN
+    </Button>
+  </ImageCta>
+</BaseLayout>
+
+<style>
+  /* Welcome: headline left, text right */
+  .two {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--space-24);
+  }
+
+  .two-l {
+    grid-column: 1 / 6;
+  }
+
+  .two-r {
+    grid-column: 7 / 13;
+  }
+
+  /* Spec list with ink hairlines */
+  .dl {
+    margin: var(--space-28) 0;
+    border-top: var(--stroke-hairline) solid var(--ink);
+    font-size: var(--fs-body-sm);
+  }
+
+  .dl div {
+    display: flex;
+    gap: var(--space-24);
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: var(--stroke-hairline) solid var(--ink);
+  }
+
+  .dl dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+  }
+
+  /* Collection rows: photo 7 columns, text 4 columns, alternating */
+  .col {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--space-24);
+    align-items: center;
+    margin-top: var(--space-120);
+    scroll-margin-top: var(--space-24);
+  }
+
+  h2 + .col {
+    margin-top: var(--head-gap);
+  }
+
+  .col-img {
+    grid-column: 1 / 8;
+    height: 580px;
+  }
+
+  .col-tx {
+    grid-column: 9 / 13;
+  }
+
+  .col--rev .col-img {
+    grid-row: 1;
+    grid-column: 6 / 13;
+  }
+
+  .col--rev .col-tx {
+    grid-row: 1;
+    grid-column: 1 / 5;
+  }
+
+  .col-title {
+    margin-bottom: var(--space-8);
+    font-size: var(--fs-h2-feature);
+  }
+
+  .col-style {
+    margin: 0 0 var(--space-20);
+    color: var(--forest);
+    font-family: var(--font-display);
+    font-size: 20px;
+  }
+
+  /* Material list in the overlap box */
+  .copy {
+    max-width: 500px;
+  }
+
+  .mlist {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 36px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mlist li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: baseline;
+  }
+
+  .mlist b {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 400;
+  }
+
+  .mlist small {
+    color: var(--umber);
+    font-size: var(--fs-caption);
+  }
+
+  @media (max-width: 1023px) {
+    .two,
+    .col {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .col {
+      margin-top: 64px;
+    }
+
+    .col-img {
+      height: 340px;
+    }
+
+    .col-tx {
+      margin-top: var(--space-32);
+    }
+  }
+
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-32);
+      align-items: center;
+    }
+
+    .col-img,
+    .col-tx,
+    .col--rev .col-img,
+    .col--rev .col-tx {
+      grid-row: auto;
+      grid-column: auto;
+      margin-top: 0;
+    }
+
+    .col-img {
+      height: clamp(360px, 52vw, 480px);
+    }
+
+    .col--rev .col-img {
+      order: 2;
+    }
+
+    .mlist {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-24) var(--space-32);
+    }
+
+    .mlist li {
+      flex-direction: column;
+      gap: 2px;
+      align-items: flex-start;
+    }
+
+    .mlist b {
+      line-height: 1.2;
+    }
+
+    .mlist small {
+      line-height: 1.4;
+    }
+  }
+</style>
