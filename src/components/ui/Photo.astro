@@ -56,16 +56,20 @@ function parsePosition(value: string): [number, number] {
   return [parseFloat(x) / 100, parseFloat(y) / 100];
 }
 
-/** Width and height expressions; they reference the active size (--aw/--ah) of the image. */
+/**
+ * Width and height expressions. Zoomed sizes never fall below `cover`, so wide
+ * viewports never show empty bands beside the photo (the design's `auto 110%`
+ * hero left sand-coloured gaps above ~1600px). The height follows the width.
+ */
 function parseSize(value: Size): [string, string] {
-  if (value === 'cover') {
-    return ['max(100cqw, 100cqh * var(--r))', 'calc(var(--aw) / var(--r))'];
+  let zoomW = 100;
+  let zoomH = 100;
+  if (value !== 'cover') {
+    const [first = '', second] = value.split(/\s+/);
+    if (first === 'auto' && second) zoomH = parseFloat(second);
+    else zoomW = parseFloat(first);
   }
-  const [first = '', second] = value.split(/\s+/);
-  if (first === 'auto' && second) {
-    return ['calc(var(--ah) * var(--r))', `${parseFloat(second)}cqh`];
-  }
-  return [`${parseFloat(first)}cqw`, 'calc(var(--aw) / var(--r))'];
+  return [`max(${zoomW}cqw, ${zoomH}cqh * var(--r))`, 'calc(var(--aw) / var(--r))'];
 }
 
 function cropVars(crop: Crop | undefined, suffix: string): Record<string, string> {
