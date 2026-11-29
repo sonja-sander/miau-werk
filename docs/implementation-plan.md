@@ -2,13 +2,13 @@
 
 ## Status
 
-| Phase                    | Status                      |
-| ------------------------ | --------------------------- |
-| A – Fundament            | abgeschlossen (2026-11-29)  |
-| B – Layout & Komponenten | offen (wartet auf Freigabe) |
-| C – Seiten               | offen                       |
-| D – Motion & Showroom    | offen                       |
-| E – Qualität             | offen                       |
+| Phase                    | Status                     |
+| ------------------------ | -------------------------- |
+| A – Fundament            | abgeschlossen (2026-11-29) |
+| B – Layout & Komponenten | abgeschlossen (2026-11-29) |
+| C – Seiten               | offen                      |
+| D – Motion & Showroom    | offen                      |
+| E – Qualität             | offen                      |
 
 ### Phase A – Checkliste
 
@@ -47,6 +47,39 @@ Hier werden nur tatsächlich ausgeführte Prüfungen mit ihrem Ergebnis eingetra
 | A       | GitHub Actions Run `46289631498` (Commit `bb9d5d9`) | erfolgreich: Checkout, Node 24.22.3, `npm ci`, check, lint, format:check, build   |
 
 `npm run test` existiert in Phase A noch nicht (Playwright folgt in Schritt 18) und wurde daher nicht ausgeführt.
+
+### Phase B – Checkliste
+
+- [x] B1 BaseLayout mit SEO-Head und Skip-Link – `6d50357`
+- [x] B2 Button-Komponente – `2e77fcd`
+- [x] B3 Header mit Desktop- und Mobile-Navigation – `362de18`
+- [x] B4 Footer – `9c10a68`
+
+### Technische Entscheidungen und Abweichungen (Phase B)
+
+- **Reihenfolge:** Der Button (ursprünglich Schritt 9) kam vor Header und Footer, weil beide ihn benötigen.
+- **UI-Bausteine verschoben:** `TextLink`, `Eyebrow`, `SpecList` und `Photo` entstehen erst in Phase C bei ihrer ersten Verwendung (YAGNI, und nur so sind sie sichtbar prüfbar). In Phase B wurde nur der `Button` gebaut.
+- **Mobilmenü als `<details>`/`<summary>`** statt Checkbox-Hack oder reinem JS-Button: Es funktioniert ohne JavaScript, der Browser liefert den Status `expanded` selbst, und es ist wie im Design absolut unter dem Header positioniert. `src/scripts/navigation.ts` ergänzt nur Escape (mit Rückgabe des Fokus), Klick außerhalb und Schließen ab 1024 px.
+- **`aria-current="page"`** ersetzt die Klasse `.on` des Designs; das Styling ist identisch. Das Logo bekommt auf der Startseite ebenfalls `aria-current`.
+- **Footer-Semantik:** Spaltentitel sind `<h2>` im Stil des Design-`<b>`, die Linkspalten stehen in `<nav aria-label>` mit Listen, der Kontakt in `<address>`.
+- **Logo-Zeilenhöhe:** Das Design-CSS lässt sie auf 1.75 erben (tokens.json nennt 1). Übernommen wurde das CSS, weil das gerenderte Design die Referenz ist.
+- **Canonical/`og:url`** werden nur gerendert, wenn `site` gesetzt ist; `og:image` folgt mit der Domain (dafür ist eine absolute URL nötig).
+
+### Validierungsprotokoll Phase B
+
+| Schritt | Prüfung                                                                                           | Ergebnis                                                                                                                                                                                                 |
+| ------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| B1–B4   | `npm run check`                                                                                   | jeweils 0 errors, 0 warnings, 0 hints                                                                                                                                                                    |
+| B1–B4   | `npm run lint`                                                                                    | jeweils keine Befunde                                                                                                                                                                                    |
+| B1–B4   | `npm run format:check`                                                                            | B1 zunächst 2 Befunde (Seo, BaseLayout), B3 nach Änderungen; nach `prettier --write` sauber                                                                                                              |
+| B1–B4   | `npm run build`                                                                                   | jeweils erfolgreich                                                                                                                                                                                      |
+| B3      | Screenshot-Vergleich Header `Main.dc.html` ↔ `/` (Edge über playwright-core, außerhalb des Repos) | 1. Lauf: Nav-Links 2 px tiefer (Inline-Links in `<li>`), Logo 1 px tiefer (line-height) → korrigiert. 2. Lauf, Pixeldifferenz: 1440 = 0,001 %, 834 = 0,000 %, 390 = 0,000 %                              |
+| B3      | Screenshot-Vergleich offenes Mobilmenü (obere 500 px)                                             | 834 = 0,007 %, 390 = 0,000 %                                                                                                                                                                             |
+| B3      | Verhaltenstest Navigation (24 Prüfungen, mit und ohne JS)                                         | 24/24 bestanden: Öffnen/Schließen per Klick und Enter, Tab zum ersten Link, Escape + Rückgabe des Fokus, Klick außerhalb, Schließen beim Resize, Skip-Link sichtbar und verschiebt den Fokus nach `main` |
+| B4      | Screenshot-Vergleich Footer                                                                       | Höhe identisch (441,5 / 590 / 969,25 px); Pixeldifferenz 1440 = 0,000 %, 834 = 2,3 %, 390 = 2,1 % (Subpixel-Versatz durch unterschiedliche Y-Position, optisch identisch)                                |
+| B       | `git diff --stat 4ce935a HEAD -- docs/design`                                                     | leer → Design-Export unverändert                                                                                                                                                                         |
+
+Noch nicht prüfbar: der aktive Navigationszustand auf Unterseiten (die Seiten folgen in Phase C) und automatisierte axe-Prüfungen (Playwright folgt in Schritt 18).
 
 ### Asset-Zuordnung (A6)
 
@@ -291,7 +324,7 @@ Validierung nach jedem Schritt, sobald verfügbar: `npm run check && npm run lin
 | 6   | BaseLayout mit SEO-Head, Skip-Link                              | `src/layouts/BaseLayout.astro`, `src/components/layout/Seo.astro`, `src/data/site.ts` | Titel/Beschreibung/Canonical/OG pro Seite setzbar            | `feat(layout): implement base layout with SEO metadata`    |
 | 7   | Header + responsive Navigation (Burger als zugänglicher Button) | `Header.astro`, `src/scripts/navigation.ts`                                           | 1440: Nav + CTA; ≤1023: Burger, aria-expanded, Escape, Fokus | `feat(navigation): implement responsive header navigation` |
 | 8   | Footer                                                          | `Footer.astro`                                                                        | Entspricht Design auf 1440/834/390 (4/2/1 Spalten)           | `feat(layout): implement site footer`                      |
-| 9   | UI-Grundbausteine                                               | `ui/Button, TextLink, Eyebrow, Photo, SpecList`                                       | `Photo` kapselt `<Picture>` + object-position                | `feat(ui): add shared UI primitives`                       |
+| 9   | UI-Grundbausteine (umgesetzt: nur `Button`; Rest in Phase C)    | `ui/Button`                                                                           | Varianten outline/solid/light                                | `feat(ui): add button component`                           |
 
 ### Phase C – Seiten
 
