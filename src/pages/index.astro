@@ -1,15 +1,39 @@
 ---
+import ImageCta from '../components/sections/ImageCta.astro';
 import NumberedGrid from '../components/sections/NumberedGrid.astro';
 import Overlap from '../components/sections/Overlap.astro';
 import Button from '../components/ui/Button.astro';
 import Photo from '../components/ui/Photo.astro';
 import { brands } from '../data/brands';
 import { collections, type Collection } from '../data/collections';
+import { reviews } from '../data/reviews';
 import { processSteps } from '../data/steps';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ivoryImage from '../assets/images/collection-ivory.png';
+import oakImage from '../assets/images/collection-oak.jpg';
+import ctaImage from '../assets/images/cta-dark-green-window.jpg';
 import heroImage from '../assets/images/home-hero-sage.jpg';
 import brandTeaserImage from '../assets/images/kitchen-dark-green-siamese.jpg';
 import materialImage from '../assets/images/material-samples.jpg';
+import countryKitchenImage from '../assets/images/review-dark-green-country.jpg';
+
+const [featuredReview, ...smallReviews] = reviews;
+
+/** Photos and crops of the two smaller review cards (design .i-rv2, .i-oakr). */
+const smallReviewPhotos = [
+  {
+    src: countryKitchenImage,
+    alt: 'Dunkelgrüne Landhausküche mit Messinggriffen und Esstisch aus Holz',
+    size: 'auto 150%',
+    position: '15% 70%',
+  },
+  {
+    src: oakImage,
+    alt: 'Helle Eichenküche mit roter Katze auf der Arbeitsplatte am Fenster',
+    size: 'cover',
+    position: '60% 52%',
+  },
+] as const;
 
 /** Card crops from the design (background-position per collection). */
 const cardPositions: Record<Collection['id'], string> = {
@@ -151,6 +175,99 @@ const cardPositions: Record<Collection['id'], string> = {
       <NumberedGrid items={processSteps} variant="steps" />
     </div>
   </section>
+
+  <section class="sec" aria-labelledby="reviews-title">
+    <div class="wrap">
+      <p class="lbl">Kundenstimmen</p>
+      <h2 id="reviews-title">
+        Lieblingsplätze
+        <br />
+        unserer Kunden.
+      </h2>
+      <p class="note">
+        Demo-Inhalte: Die Kundenstimmen sind fiktiv. MIAU WERK ist ein Portfolio-Projekt.
+      </p>
+      <div class="revs">
+        {featuredReview && (
+          <figure class="rv rv--big">
+            <div class="bd">
+              <p class="stars">
+                <span role="img" aria-label={`Bewertung: ${featuredReview.rating} von 5`}>
+                  {'★'.repeat(featuredReview.rating)}
+                </span>
+                <span aria-hidden="true">{featuredReview.rating} / 5</span>
+              </p>
+              <blockquote>
+                <p class="qt">„{featuredReview.quote}“</p>
+              </blockquote>
+              <figcaption class="who">
+                <b>{featuredReview.author}</b> · {featuredReview.details}
+              </figcaption>
+            </div>
+            <Photo
+              class="rv-img"
+              src={ivoryImage}
+              alt="Helle Wohnküche mit Fensterplatz"
+              sizes="(max-width: 1023px) 100vw, 830px"
+            />
+          </figure>
+        )}
+        <div class="rv2">
+          {smallReviews.map((review, index) => {
+            const photo = smallReviewPhotos[index];
+            return (
+              <figure class="rv rv--sm">
+                {photo && (
+                  <Photo
+                    class="rv-img"
+                    src={photo.src}
+                    alt={photo.alt}
+                    position={photo.position}
+                    size={photo.size}
+                    sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 520px"
+                  />
+                )}
+                <div class="bd">
+                  <p class="stars">
+                    <span role="img" aria-label={`Bewertung: ${review.rating} von 5`}>
+                      {'★'.repeat(review.rating)}
+                    </span>
+                    <span aria-hidden="true">{review.rating} / 5</span>
+                  </p>
+                  <blockquote>
+                    <p class="qt">„{review.quote}“</p>
+                  </blockquote>
+                  <figcaption class="who">
+                    <b>{review.author}</b> · {review.details}
+                  </figcaption>
+                </div>
+              </figure>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <ImageCta
+    image={ctaImage}
+    alt="Küche mit dunkelgrünen Schränken, Marmorinsel und großem Sprossenfenster, eine graue Katze sitzt auf der Fensterbank"
+    position="50% 50%"
+    md={{ position: '80% 50%' }}
+    bandPadding="large"
+    labelledby="cta-title"
+  >
+    <p class="lbl">Beratungstermin</p>
+    <h2 id="cta-title">
+      Hier beginnt Ihr
+      <br />
+      neuer Lieblingsplatz.
+    </h2>
+    <p>Lassen Sie uns gemeinsam die Küche gestalten, die perfekt zu Ihnen passt.</p>
+    <Button variant="light" href="/termin">
+      JETZT BERATUNGSTERMIN VEREINBAREN
+    </Button>
+  </ImageCta>
 </BaseLayout>
 
 <style>
@@ -277,6 +394,159 @@ const cardPositions: Record<Collection['id'], string> = {
 
     .wordmark {
       font-size: 24px;
+    }
+  }
+
+  /* Reviews: one large review over a photo, two smaller ones below */
+  .revs {
+    margin-top: var(--head-gap);
+  }
+
+  .rv {
+    position: relative;
+    margin: 0;
+    color: var(--ink);
+  }
+
+  .bd {
+    position: relative;
+    z-index: 1;
+    padding: 44px 44px 40px;
+    background: var(--sand);
+  }
+
+  .rv--big {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--space-24);
+    align-items: center;
+  }
+
+  .rv--big .rv-img {
+    grid-row: 1;
+    grid-column: 1 / 9;
+    height: 600px;
+  }
+
+  .rv--big .bd {
+    grid-row: 1;
+    grid-column: 7 / 13;
+    padding: 56px 56px 52px;
+  }
+
+  .rv--big .qt {
+    font-size: 28px;
+    line-height: 1.4;
+  }
+
+  .rv2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-48);
+    margin-top: var(--space-120);
+  }
+
+  .rv--sm .rv-img {
+    width: 85%;
+    height: 380px;
+  }
+
+  .rv--sm .bd {
+    margin: -90px 0 0 15%;
+  }
+
+  .stars {
+    margin: 0 0 var(--space-12);
+    color: var(--forest);
+    font-size: 18px;
+    letter-spacing: 0.12em;
+  }
+
+  .stars span + span {
+    margin-left: var(--space-8);
+    color: var(--ink);
+    font-size: var(--fs-small);
+    letter-spacing: 0;
+  }
+
+  blockquote {
+    margin: 0;
+  }
+
+  .qt {
+    margin: 0 0 var(--space-24);
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: 300;
+    line-height: 1.45;
+  }
+
+  .who {
+    margin: 0;
+    font-size: var(--fs-caption);
+  }
+
+  .who b {
+    font-weight: 600;
+  }
+
+  @media (max-width: 1023px) {
+    .rv--big {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .rv--big .rv-img {
+      order: -1;
+      height: clamp(320px, 52vw, 480px);
+    }
+
+    .rv--big .bd {
+      margin: -60px 0 0;
+      padding: var(--box-pad) clamp(24px, 4vw, 48px);
+    }
+
+    .rv--big .qt {
+      font-size: 22px;
+    }
+
+    .rv2 {
+      grid-template-columns: 1fr;
+      gap: var(--space-48);
+      margin-top: 56px;
+    }
+
+    .rv--sm .rv-img {
+      height: 260px;
+    }
+
+    .rv--sm .bd {
+      margin: -60px 0 0;
+      padding: 32px 24px;
+    }
+
+    .rv-img {
+      width: calc(100% + 2 * var(--gutter));
+      max-width: none;
+      margin-inline: calc(-1 * var(--gutter));
+    }
+  }
+
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .rv2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-24);
+    }
+
+    .rv--sm .rv-img {
+      width: 100%;
+      height: 300px;
+      margin-inline: 0;
+    }
+
+    .rv--sm .bd {
+      padding: 32px 28px;
     }
   }
 

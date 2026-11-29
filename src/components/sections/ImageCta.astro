@@ -1,0 +1,109 @@
+---
+/**
+ * Call to action on a full-bleed photo with a forest text box
+ * (design classes .fin on the home page, .band.ctaimg on sub pages).
+ * Below 1024px the photo stays behind the box as a padded band.
+ */
+import type { ComponentProps } from 'astro/types';
+import Photo from '../ui/Photo.astro';
+
+type PhotoProps = ComponentProps<typeof Photo>;
+
+interface Props {
+  image: PhotoProps['src'];
+  alt: string;
+  position?: PhotoProps['position'];
+  size?: PhotoProps['size'];
+  md?: PhotoProps['md'];
+  sm?: PhotoProps['sm'];
+  /** Vertical band padding below 1024px: 120px on the home page, 96px on sub pages. */
+  bandPadding?: 'large' | 'default';
+  labelledby?: string;
+}
+
+const { image, alt, position, size, md, sm, bandPadding = 'default', labelledby } = Astro.props;
+---
+
+<section
+  class:list={['cta', 'dk', { 'cta--large': bandPadding === 'large' }]}
+  aria-labelledby={labelledby}
+>
+  <Photo
+    class="cta-img"
+    src={image}
+    alt={alt}
+    position={position}
+    size={size}
+    md={md}
+    sm={sm}
+    sizes="100vw"
+  />
+  <div class="box">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .cta {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 760px;
+  }
+
+  .cta-img {
+    position: absolute;
+    inset: 0;
+  }
+
+  .box {
+    position: relative;
+    z-index: 1;
+    width: 560px;
+    margin-left: max(var(--gutter), calc((100% - var(--container)) / 2));
+    padding: 72px 64px 64px;
+    background: var(--forest);
+  }
+
+  .box :global(h2) {
+    font-size: var(--fs-h2xl);
+  }
+
+  .box :global(p:not(.lbl)) {
+    margin: 0 0 36px;
+    font-size: 19px;
+  }
+
+  @media (max-width: 1199px) {
+    .box {
+      padding: 56px 48px 48px;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .cta {
+      display: block;
+      min-height: 0;
+      padding: 96px var(--gutter);
+    }
+
+    .cta--large {
+      padding-block: 120px;
+    }
+
+    .box {
+      width: auto;
+      max-width: 600px;
+      margin: 0;
+      padding: var(--box-pad) clamp(24px, 4vw, 48px);
+    }
+  }
+
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .box {
+      width: 66.667%;
+      max-width: none;
+    }
+  }
+</style>
