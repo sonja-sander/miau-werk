@@ -27,6 +27,44 @@ test.describe('routes', () => {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
   });
 
+  test('serves the favicons referenced in the head', async ({ page, request }) => {
+    await page.goto('/');
+    const icons = await page
+      .locator('link[rel="icon"], link[rel="apple-touch-icon"]')
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''));
+    expect(icons).toEqual([
+      '/favicon.ico',
+      '/favicon.svg',
+      '/favicon-32x32.png',
+      '/favicon-16x16.png',
+      '/apple-touch-icon.png',
+    ]);
+    const types: Record<string, RegExp> = {
+      ico: /icon/,
+      svg: /image\/svg\+xml/,
+      png: /image\/png/,
+    };
+    for (const href of icons) {
+      const response = await request.get(href);
+      expect(response.status(), href).toBe(200);
+      expect(response.headers()['content-type'], href).toMatch(
+        types[href.split('.').pop() ?? ''] ?? /./,
+      );
+    }
+  });
+
+  for (const path of [...contentPages.map((p) => p.path), '/rundgang']) {
+    test(`${path} has no failed network requests`, async ({ page }) => {
+      const failed: string[] = [];
+      page.on('response', (response) => {
+        if (response.status() >= 400) failed.push(`${response.status()} ${response.url()}`);
+      });
+      page.on('requestfailed', (request) => failed.push(`failed ${request.url()}`));
+      await page.goto(path, { waitUntil: 'networkidle' });
+      expect(failed).toEqual([]);
+    });
+  }
+
   test('all internal links resolve', async ({ page, request }) => {
     const hrefs = new Set<string>();
     for (const { path } of contentPages) {
