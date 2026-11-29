@@ -1,6 +1,6 @@
 ---
 import Button from '../ui/Button.astro';
-import { isCurrentPath, mainNav, mobileNav, primaryCta, site } from '../../data/site';
+import { isCurrentPath, mainNav, primaryCta, site } from '../../data/site';
 
 const path = Astro.url.pathname;
 const current = (href: string) => (isCurrentPath(path, href) ? 'page' : undefined);
@@ -41,7 +41,7 @@ const current = (href: string) => (isCurrentPath(path, href) ? 'page' : undefine
       <span class="bar" aria-hidden="true"></span>
     </summary>
     <nav class="mmenu" aria-label="Mobile Navigation">
-      {mobileNav.map((link) => (
+      {mainNav.map((link) => (
         <a href={link.href} aria-current={current(link.href)}>
           {link.label}
         </a>

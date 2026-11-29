@@ -29,11 +29,11 @@ const tour: NavLink = { label: '360°-Rundgang', href: '/rundgang' };
 const brands: NavLink = { label: 'Marken', href: '/marken' };
 const about: NavLink = { label: 'Über uns', href: '/ueber-uns' };
 
-/** Desktop header navigation. */
+/**
+ * Header navigation, identical on desktop and in the mobile menu.
+ * The 360° tour is reached through the exhibition page, its CTAs and the footer.
+ */
 export const mainNav: NavLink[] = [exhibition, brands, about];
-
-/** Mobile menu additionally links the 360° tour (as in the design). */
-export const mobileNav: NavLink[] = [exhibition, tour, brands, about];
 
 export const primaryCta: NavLink = { label: 'TERMIN VEREINBAREN', href: '/termin' };
 
