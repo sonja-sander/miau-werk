@@ -3,6 +3,7 @@ import PageHero from '../components/sections/PageHero.astro';
 import Button from '../components/ui/Button.astro';
 import Photo from '../components/ui/Photo.astro';
 import { faq } from '../data/faq';
+import { contact } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import heroImage from '../assets/images/appointment-hero.jpg';
 import facadeImage from '../assets/images/studio-facade.jpg';
@@ -87,19 +88,22 @@ import facadeImage from '../assets/images/studio-facade.jpg';
         />
         <h3 id="contact-title">Kontakt</h3>
         <p>
-          <b>MIAU WERK · Küchenstudio Heidelberg</b>Musterstraße 12
+          <b>{contact.studio}</b>
+          {contact.street}
           <br />
-          69117 Heidelberg (Platzhalter)
+          {contact.city}
         </p>
         <p>
-          <b>Öffnungszeiten</b>Mo–Fr 10–18 Uhr
+          <b>Öffnungszeiten</b>
+          {contact.weekdays}
           <br />
-          Sa nach Vereinbarung
+          {contact.saturday}
         </p>
         <p>
-          <b>Telefon &amp; E-Mail</b>06221 000000 (Platzhalter)
+          <b>Telefon &amp; E-Mail</b>
+          {contact.phone}
           <br />
-          hallo@miau-werk.example
+          {contact.email}
         </p>
       </aside>
     </div>

@@ -50,10 +50,20 @@ export const footerColumns: FooterColumn[] = [
   },
 ];
 
+/** Address and opening hours as lines (appointment page) and as one-line strings. */
+const street = 'Musterstraße 12';
+const city = '69117 Heidelberg (Platzhalter)';
+const weekdays = 'Mo–Fr 10–18 Uhr';
+const saturday = 'Sa nach Vereinbarung';
+
 export const contact = {
   studio: 'MIAU WERK · Küchenstudio Heidelberg',
-  address: 'Musterstraße 12, 69117 Heidelberg (Platzhalter)',
-  hours: 'Mo–Fr 10–18 Uhr · Sa nach Vereinbarung',
+  street,
+  city,
+  address: `${street}, ${city}`,
+  weekdays,
+  saturday,
+  hours: `${weekdays} · ${saturday}`,
   phone: '06221 000000 (Platzhalter)',
   email: 'hallo@miau-werk.example',
 } as const;
