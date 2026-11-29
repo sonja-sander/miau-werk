@@ -1,0 +1,59 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+/**
+ * Rectangular uppercase button from the design (`.btn`, `.solid`, `.light`).
+ * Renders a link when `href` is given, otherwise a native button.
+ * outline – 1px border in the current text colour (default)
+ * solid   – forest ground, white text
+ * light   – paper ground, forest text (on dark or photo grounds)
+ */
+type Variant = 'outline' | 'solid' | 'light';
+
+type Props = { variant?: Variant } & (
+  (HTMLAttributes<'a'> & { href: string }) | (HTMLAttributes<'button'> & { href?: undefined })
+);
+
+const { variant = 'outline', class: className, ...rest } = Astro.props;
+const classes = ['btn', `btn--${variant}`, className];
+---
+
+{rest.href !== undefined ? (
+  <a class:list={classes} {...(rest as HTMLAttributes<'a'>)}>
+    <slot />
+  </a>
+) : (
+  <button class:list={classes} type="button" {...(rest as HTMLAttributes<'button'>)}>
+    <slot />
+  </button>
+)}
+
+<style>
+  .btn {
+    display: inline-block;
+    padding: 14px var(--space-28);
+    border: var(--stroke-hairline) solid currentColor;
+    border-radius: var(--radius-none);
+    background: transparent;
+    color: inherit;
+    font-family: var(--font-display);
+    font-size: var(--fs-button);
+    font-weight: 500;
+    line-height: var(--lh-body);
+    letter-spacing: var(--ls-caps);
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .btn--solid {
+    border-color: var(--forest);
+    background: var(--forest);
+    color: var(--on-dark);
+  }
+
+  .btn--light {
+    border-color: var(--paper);
+    background: var(--paper);
+    color: var(--forest);
+  }
+</style>
