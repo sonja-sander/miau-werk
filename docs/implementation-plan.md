@@ -7,6 +7,7 @@
 | A – Fundament            | abgeschlossen (2026-11-29) |
 | B – Layout & Komponenten | abgeschlossen (2026-11-29) |
 | C – Seiten               | abgeschlossen (2026-11-29) |
+| C.1 – UI Polish          | abgeschlossen (2026-11-29) |
 | D – Motion & Showroom    | offen                      |
 | E – Qualität             | offen                      |
 
@@ -133,6 +134,87 @@ Noch nicht prüfbar: der aktive Navigationszustand auf Unterseiten (die Seiten f
 | Horizontaler Overflow (320/390/834/1024/1280/1440, mit und ohne JS)      | auf allen 7 Seiten kein horizontales Scrollen                                                                                                                                                                                                      |
 | Ohne JavaScript                                                          | alle Seiten mit sichtbarem Inhalt; Menü-Verhaltenstest 24/24 auch auf `/marken`                                                                                                                                                                    |
 | `git diff --stat 4ce935a HEAD -- docs/design`                            | leer                                                                                                                                                                                                                                               |
+
+### Phase C.1 – UI Polish & Design Refinement
+
+Zusätzliche Phase nach manueller Prüfung. Die Vorgaben der Nutzerin haben Vorrang vor dem Design-Export; das Design bleibt erhalten, erkennbare Inkonsistenzen wurden korrigiert.
+
+| Commit    | Inhalt                                                                         |
+| --------- | ------------------------------------------------------------------------------ |
+| `cd5f96f` | Hover-, Focus-, Active- und Disabled-Zustände, Motion-Tokens                   |
+| `6efa53b` | Mobile Navigation = Desktop-Navigation (ohne „360°-Rundgang“)                  |
+| `ed8e2da` | Randlose Foto- und CTA-Layouts auf Mobilgeräten                                |
+| `7e76db7` | Konsolidierte typografische Skala                                              |
+| `f8122a3` | Nummerierte Raster, Buttons, Spec-Listen, Touch-Ziele                          |
+| `cda5433` | Gezoomte Bildausschnitte mindestens `cover` (keine Ränder auf breiten Screens) |
+
+**Interaktion.** Motion-Tokens `--duration-fast/-default/-slow` (150/250/350 ms) und `--ease-out` (`cubic-bezier(0.22, 1, 0.36, 1)`), Farben `--forest-hover`, `--forest-active`, `--disabled-bg`, `--disabled-text`. Nur native CSS-Transitions für Farbe, Hintergrund, Unterstreichung und `transform`, keine Skalierung, kein Schatten und kein Layout-Shift (geprüft: Boxgrößen vor und nach Hover identisch). Reine Maus-Hovers stehen in `@media (hover: hover) and (pointer: fine)`, `:active` gilt immer. `prefers-reduced-motion` verkürzt Transitions und Animationen.
+
+| Element                      | Hover / Active                                                                          |
+| ---------------------------- | --------------------------------------------------------------------------------------- |
+| Primary (solid)              | forest → `--forest-hover` → `--forest-active`                                           |
+| Light (auf Dunkel/Foto)      | paper → sand → champagne                                                                |
+| Outline                      | Tönung `color-mix(currentColor 12 % / 20 %)`, funktioniert auf hellem und dunklem Grund |
+| Disabled                     | zentrale Tokens, `cursor: not-allowed`, keine Hover-Änderung                            |
+| Textlink `.lnk`              | Unterstreichung läuft nach rechts aus und von links wieder ein (700 ms), Active: forest |
+| Desktop-Navigation           | Unterstreichung wächst von links (`scaleX`), aktive Seite dauerhaft unterstrichen       |
+| Footer-Links                 | sand → weiß, Unterstreichung blendet ein                                                |
+| Mobilmenü, Burger, Logo      | Farbwechsel zu forest                                                                   |
+| Kollektionskarten            | ganze Karte klickbar (gestreckter Link), Titel forest, Link-Unterstreichung             |
+| FAQ, Fließtext-Links, Felder | Farbwechsel; Felder mit forest-Unterlinie bei Hover/Fokus                               |
+| Focus-visible                | 2 px forest (auf Dunkel weiß), Offset 3 px                                              |
+
+**Mobile Navigation.** `mobileNav` entfällt; Header nutzt `mainNav` für beide Menüs. `/rundgang` bleibt verlinkt: Footer (alle Seiten), Hero und Sage Collection der Küchenausstellung.
+
+**Bildsystematik.**
+
+| Kategorie                                                        | Bilder                                                                                                               | Smartphone (≤767) | Tablet (768–1023)                                                      |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------- | ---------------------------------------------------------------------- |
+| Full-bleed (Foto als Hintergrund oder mit überlappender Textbox) | Hero, Seiten-Hero, Overlap-Bilder (Philosophie, Marken-Teaser, Materialien), Kundenstimmen, Markenkarten, CTA-Bänder | randlos           | randlos im einspaltigen Stapel, im Seitenrand in mehrspaltigen Rastern |
+| Contained (Karte oder Listeneintrag mit Text darunter)           | Kollektionskarten, Kollektionszeilen, Team-Porträts, Studio-Fassade                                                  | im Seitenrand     | im Seitenrand                                                          |
+
+Ursache der fehlenden Mobilfotos: Die Grundregel `.ph { position: relative }` und die Layoutregel der Eltern-Komponente waren gleich spezifisch; je nach CSS-Reihenfolge fiel die CTA-Bildbox auf Höhe 0. Die Basisregeln von `Photo` haben jetzt per `:where()` die Spezifität (0,1,0). Gezoomte Größen (`auto 110%` …) sind nie kleiner als `cover`; der Hero zeigte zuvor ab ca. 1600 px Sandstreifen (auch im Original-Design).
+
+**Typografie.** Eine Skala in `tokens.css` (Kommentar dort), fluide Werte zwischen 390 und 1440 px, Desktopwerte = Design:
+
+| Stufe                     | Token                                        | 390 → 1440 px         | Verwendung                                                          |
+| ------------------------- | -------------------------------------------- | --------------------- | ------------------------------------------------------------------- |
+| H1                        | `--fs-h1` / `--fs-hero`                      | 42 → 72 / 68          | Seiten-H1, Startseiten-Hero                                         |
+| H2                        | `--fs-h2`, `--fs-h2xl`, `--fs-h2s`           | 34 → 50 / 56, 28 → 40 | Abschnitte                                                          |
+| H3 Feature                | `--fs-h3-feature`                            | 30 → 46               | Kollektionsnamen (jetzt `h3`)                                       |
+| H3                        | `--fs-h3`                                    | 24 → 30               | Karten-, Gruppen-, Team- und Panel-Titel, Rechtstext-H2             |
+| H4                        | `--fs-h4`                                    | 19 → 22               | Schritt- und Werte-Titel, FAQ, Materialien, Rechtstext-H3, Signatur |
+| Subtitle / Tagline        | `--fs-subtitle`, `--fs-tagline`              | 18 → 24, 18 → 20      | Hero-Unterzeile; Kollektionsstil, Marken-Claim                      |
+| Zitat                     | `--fs-quote`, `--fs-quote-lg`                | 19 → 21, 22 → 28      | Kundenstimmen                                                       |
+| Lead                      | `--fs-lead`                                  | 17 → 19               | Intro-Absätze, CTA-Text                                             |
+| Body                      | `--fs-body`                                  | 16 → 17               | Fließtext (inkl. Hero, Marken, Rechtstexte)                         |
+| Body small                | `--fs-body-sm`                               | 15                    | Nebentexte, Listen, Specs, Footer                                   |
+| Caption / Small / Eyebrow | `--fs-caption`, `--fs-small`, `--fs-eyebrow` | 14 / 13 / 12          | Hinweise, Labels, Navigation; Chips, Kleingedrucktes; Eyebrows      |
+| Button / Nav / Menü       | `--fs-button`, `--fs-nav`, `--fs-menu`       | 13 / 14 / 22          |                                                                     |
+
+Zeilenhöhen: `--lh-display` 1.08, `--lh-heading` 1.14, `--lh-heading-3` 1.25, `--lh-snug` 1.3, `--lh-quote` 1.45, `--lh-body` 1.75 (für alle Texte, vorher teils 1.6/1.7). Überschriften `text-wrap: balance`, Absätze `text-wrap: pretty`. Entfernt: Sondergrößen wie 36 px Hero-H1, 15/1.6 Hero-Text, 46 px fixer Kollektionsname, 24 px Wortmarke nur auf Tablets. Einzige feste Pixelgröße: das FAQ-Symbol „+/–“ (Icon).
+
+**Weitere UI-Korrekturen.** Schritte und Werte nutzen die Haarlinien-Variante des Designs statt unsichtbarer Boxen (vorher 36 px eingerückt). Einheitliche Button-Größe (Ausnahme: kompakter Header-CTA), auf Smartphones volle Breite und zentrierte Beschriftung. Spec-Listen stapeln mobil. Touch-Ziele ≥ 44 px (Footer-Links 44,5 px; Textlinks 44 px per Hit-Test).
+
+**Bewusste Abweichungen vom Design (Desktop 1440 px).** Startseite Schritte −71 px, Über uns Werte −33 px (Haarlinien-Variante), Marken +12 px (Markenbeschreibung in Fließtextgröße), Über uns Team +7,5 px (Namen in H3-Größe), Kundenstimmen +36,5 px (Demo-Hinweis, seit Phase C).
+
+### Validierungsprotokoll Phase C.1
+
+| Prüfung                                                                       | Ergebnis                                                                                                                                   |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `check`, `lint`, `format:check`, `build` vor jedem Commit, Exit-Codes geprüft | alle 0                                                                                                                                     |
+| Interaktionstest (12 Elemente, 1440 px)                                       | jeder Zustand ändert sich sichtbar, kein Layout-Shift, Disabled unverändert mit `not-allowed`, Tastaturfokus 2 px forest                   |
+| Navigationstest mit/ohne JS (`/`, nach der Menüänderung)                      | 24/24 bestanden                                                                                                                            |
+| Bild-Bleed (320/390/834, 5 Seiten)                                            | alle Boxen voll oder im Seitenrand gemäß Systematik, keine mit Höhe 0                                                                      |
+| Bildabdeckung (10 Breiten, 290 Boxen)                                         | 0 nicht vollständig gefüllt                                                                                                                |
+| Overflow (10 Breiten 320–1920, 7 Seiten, mit/ohne JS)                         | kein horizontales Scrollen; 186 Prüfungen bestanden, 1 erwarteter Fehler: `/rundgang` (Phase D)                                            |
+| Typografie-Audit (390 px, alle Seiten)                                        | gleiche Funktion = gleiche Größe und Zeilenhöhe; Ergebnis siehe Tabelle                                                                    |
+| Touch-Ziele (320/390 px)                                                      | ≥ 44 px; Ausnahme: Inline-Link „Datenschutzerklärung“ im Satz (WCAG 2.5.8 nimmt Inline-Links aus)                                          |
+| Zweizeilige Buttons                                                           | „BERATUNGSTERMIN VEREINBAREN“ ab ≤ 390 px, „JETZT BERATUNGSTERMIN VEREINBAREN“ bei 320 px dreizeilig; zentriert und ausgeglichen umbrochen |
+| Screenshots vorher/nachher                                                    | 320/390/834/1440 vorher, alle 10 Breiten nachher (außerhalb des Repos)                                                                     |
+| `git diff --stat 4ce935a HEAD -- docs/design`                                 | leer                                                                                                                                       |
+
+Prozesshinweis: Beim Entfernen einer Prop hat ein PowerShell-Ersetzen (`Get-Content`/`Set-Content` ohne UTF-8) `index.astro` vor dem Commit mit BOM und beschädigten Umlauten gespeichert. Die Datei wurde per `git checkout` wiederhergestellt und die Änderung mit dem Edit-Werkzeug erneut vorgenommen. Committet wurde nur der korrekte Stand (geprüft: keine `Ã`-Sequenzen in `src/pages`).
 
 ### Asset-Zuordnung (A6)
 
