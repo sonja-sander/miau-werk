@@ -58,9 +58,10 @@
   transition: color var(--duration-default) var(--ease-out);
 }
 
+/* Enlarged touch target: 13px above and below the 19px link = 45px */
 .lnk::before {
   position: absolute;
-  inset: -12px -6px;
+  inset: -13px -6px;
   content: '';
 }
 
@@ -120,6 +121,17 @@
   flex-wrap: wrap;
   gap: 16px;
   align-items: center;
+}
+
+/* Phones: buttons in a group stack at full width instead of wrapping unevenly */
+@media (max-width: 767px) {
+  .btns {
+    gap: var(--space-12);
+  }
+
+  .btns > * {
+    flex: 1 1 100%;
+  }
 }
 
 /* Notice line with a brass bar (rendered with the paragraph spacing in the design) */

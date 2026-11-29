@@ -210,6 +210,18 @@ const materials = [
     text-align: right;
   }
 
+  /* Phones: term above value, so long values do not wrap right-aligned */
+  @media (max-width: 767px) {
+    .dl div {
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .dl dd {
+      text-align: left;
+    }
+  }
+
   /* Collection rows: photo 7 columns, text 4 columns, alternating */
   .col {
     display: grid;

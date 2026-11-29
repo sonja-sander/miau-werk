@@ -100,6 +100,14 @@ const { image, alt, position, size, md, sm, bandPadding = 'default', labelledby 
     }
   }
 
+  /* Phones: the single CTA button spans the box like grouped buttons do */
+  @media (max-width: 767px) {
+    .box :global(.btn) {
+      display: block;
+      width: 100%;
+    }
+  }
+
   @media (min-width: 768px) and (max-width: 1023px) {
     .box {
       width: 66.667%;

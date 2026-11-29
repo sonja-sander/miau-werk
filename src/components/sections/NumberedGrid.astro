@@ -1,20 +1,18 @@
 ---
 /**
- * Four numbered boxes (01–04): process steps on the home page (design `.steps`)
- * and values on the about page (design `.vals.boxes`).
- * 4 columns · 2 columns ≤1099px · 1 column ≤767px.
+ * Four numbered items (01–04): process steps on the home page and values on
+ * the about page. 4 columns · 2 columns ≤1099px · 1 column ≤767px.
  */
 import type { NumberedItem } from '../../data/steps';
 
 interface Props {
   items: NumberedItem[];
-  variant: 'steps' | 'values';
 }
 
-const { items, variant } = Astro.props;
+const { items } = Astro.props;
 ---
 
-<ol class:list={['grid', `grid--${variant}`]} role="list">
+<ol class="grid" role="list">
   {items.map((item, index) => (
     <li>
       <span class="n" aria-hidden="true">
@@ -30,16 +28,19 @@ const { items, variant } = Astro.props;
   .grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-24);
+    gap: var(--space-40);
     margin: var(--head-gap) 0 0;
     padding: 0;
     list-style: none;
   }
 
+  /*
+   * Hairline items aligned to the content grid (the design's non-boxed variant):
+   * the boxed variant painted paper on paper and only indented the text.
+   */
   li {
-    padding: 16px 36px;
-    background: var(--paper);
-    color: var(--ink);
+    padding-top: var(--space-24);
+    border-top: var(--stroke-hairline) solid var(--ink);
   }
 
   .n {
@@ -51,15 +52,12 @@ const { items, variant } = Astro.props;
     line-height: 0.85;
   }
 
-  p {
-    margin: 0;
-  }
-
   h3 {
     font-size: var(--fs-h4);
   }
 
   p {
+    margin: 0;
     font-size: var(--fs-body-sm);
   }
 
@@ -69,15 +67,10 @@ const { items, variant } = Astro.props;
     }
   }
 
-  @media (max-width: 1023px) {
-    .grid--steps {
-      gap: 16px;
-    }
-  }
-
   @media (max-width: 767px) {
     .grid {
       grid-template-columns: 1fr;
+      gap: var(--space-32);
     }
   }
 </style>

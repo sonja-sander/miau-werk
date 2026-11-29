@@ -172,7 +172,7 @@ const cardPositions: Record<Collection['id'], string> = {
         <br />
         zur Traumküche.
       </h2>
-      <NumberedGrid items={processSteps} variant="steps" />
+      <NumberedGrid items={processSteps} />
     </div>
   </section>
 
@@ -681,12 +681,7 @@ const cardPositions: Record<Collection['id'], string> = {
     }
 
     .pan .btns {
-      gap: 10px;
-      margin-top: var(--space-20);
-    }
-
-    .pan :global(.btn) {
-      padding: var(--space-12) var(--space-20);
+      margin-top: var(--space-28);
     }
   }
 </style>
