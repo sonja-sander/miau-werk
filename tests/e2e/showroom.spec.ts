@@ -39,7 +39,9 @@ test.describe('360° showroom', () => {
 
   test('loads the viewer libraries only on the tour page', async ({ page }) => {
     // Measure the script responses the page actually receives (no extra requests).
-    const scriptBytes = async (path: string) => {
+    // The tour imports the viewer only after its WebGL probe, which can take longer than
+    // the network-idle window on slow CI machines, so wait for the ready viewer instead.
+    const scriptBytes = async (path: string, ready: () => Promise<void>) => {
       const sizes: Promise<number>[] = [];
       const listener = (response: import('@playwright/test').Response) => {
         if (response.request().resourceType() === 'script') {
@@ -47,12 +49,17 @@ test.describe('360° showroom', () => {
         }
       };
       page.on('response', listener);
-      await page.goto(path, { waitUntil: 'networkidle' });
+      await page.goto(path);
+      await ready();
       page.off('response', listener);
       return (await Promise.all(sizes)).reduce((sum, size) => sum + size, 0);
     };
-    expect(await scriptBytes('/')).toBeLessThan(200_000);
-    expect(await scriptBytes('/rundgang')).toBeGreaterThan(400_000);
+    const home = await scriptBytes('/', () => page.waitForLoadState('networkidle'));
+    expect(home).toBeLessThan(200_000);
+    const tour = await scriptBytes('/rundgang', () =>
+      expect(viewer(page)).toHaveAttribute('data-state', 'ready', { timeout: 60_000 }),
+    );
+    expect(tour).toBeGreaterThan(400_000);
   });
 
   test('shows the collection switcher with Sage active and the others coming soon', async ({
