@@ -18,22 +18,22 @@ type Size = 'cover' | `auto ${number}%` | `${number}% auto` | `${number}%`;
 
 interface Crop {
   /** Background position in percent, e.g. "50% 30%". */
-  position?: string;
+  position?: string | undefined;
   /** Background size: cover, "auto 150%" (height), "175% auto" or "220%" (width). */
-  size?: Size;
+  size?: Size | undefined;
 }
 
 type Props = Crop &
   Omit<HTMLAttributes<'div'>, 'class'> & {
     src: ImageMetadata;
     alt: string;
-    md?: Crop;
-    sm?: Crop;
+    md?: Crop | undefined;
+    sm?: Crop | undefined;
     /** Rendered width hint for the srcset, e.g. "(max-width: 1023px) 100vw, 50vw". */
-    sizes?: string;
+    sizes?: string | undefined;
     /** Above-the-fold image: eager loading and high fetch priority. */
-    priority?: boolean;
-    class?: string;
+    priority?: boolean | undefined;
+    class?: string | undefined;
   };
 
 const {

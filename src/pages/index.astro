@@ -1,10 +1,22 @@
 ---
+import NumberedGrid from '../components/sections/NumberedGrid.astro';
 import Overlap from '../components/sections/Overlap.astro';
 import Button from '../components/ui/Button.astro';
 import Photo from '../components/ui/Photo.astro';
+import { brands } from '../data/brands';
+import { collections, type Collection } from '../data/collections';
+import { processSteps } from '../data/steps';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import heroImage from '../assets/images/home-hero-sage.jpg';
+import brandTeaserImage from '../assets/images/kitchen-dark-green-siamese.jpg';
 import materialImage from '../assets/images/material-samples.jpg';
+
+/** Card crops from the design (background-position per collection). */
+const cardPositions: Record<Collection['id'], string> = {
+  sage: '58% 30%',
+  ivory: '35% 50%',
+  oak: '72% 50%',
+};
 ---
 
 <BaseLayout>
@@ -70,6 +82,75 @@ import materialImage from '../assets/images/material-samples.jpg';
       </a>
     </Overlap>
   </section>
+
+  <section class="sec" aria-labelledby="collections-title">
+    <div class="wrap">
+      <p class="lbl">Küchenausstellung</p>
+      <h2 id="collections-title">Räume, die inspirieren.</h2>
+      <p class="lead collections-intro">
+        Entdecken Sie unsere Küchenausstellung und finden Sie den Stil, der zu Ihnen passt.
+      </p>
+      <div class="cards">
+        {collections.map((collection) => (
+          <article class="card">
+            <Photo
+              class="card-img"
+              src={collection.image}
+              alt={collection.cardAlt}
+              position={cardPositions[collection.id]}
+              sizes="(min-width: 1024px) 400px, (min-width: 768px) 33vw, 100vw"
+            />
+            <p class="lbl card-lbl">{collection.label}</p>
+            <h3>{collection.name}</h3>
+            <p class="card-style">{collection.style}</p>
+            <a class="lnk" href={`/kuechenausstellung#${collection.id}`}>
+              Kollektion ansehen
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="brands-title">
+    <Overlap
+      image={brandTeaserImage}
+      alt="Siamkatze auf der Arbeitsplatte einer dunkelgrünen Küche mit Sprossenfenster und Einbaubackofen"
+      imageSide="left"
+      position="100% 30%"
+      md={{ position: '80% 50%' }}
+      shifted
+    >
+      <p class="lbl">Marken</p>
+      <h2 id="brands-title">Qualität, die bleibt.</h2>
+      <p class="lead copy">
+        Wir setzen auf ausgewählte Hersteller, hochwertige Materialien und durchdachte Lösungen.
+      </p>
+      <ul class="brand-list" role="list">
+        {brands.map((brand) => (
+          <li>
+            <span class="wordmark">{brand.name}</span>
+            <small>{brand.category}</small>
+          </li>
+        ))}
+      </ul>
+      <a class="lnk" href="/marken">
+        Alle Marken entdecken
+      </a>
+    </Overlap>
+  </section>
+
+  <section class="sec" aria-labelledby="process-title">
+    <div class="wrap">
+      <p class="lbl">So arbeiten wir</p>
+      <h2 id="process-title">
+        In vier Schritten
+        <br />
+        zur Traumküche.
+      </h2>
+      <NumberedGrid items={processSteps} variant="steps" />
+    </div>
+  </section>
 </BaseLayout>
 
 <style>
@@ -87,6 +168,116 @@ import materialImage from '../assets/images/material-samples.jpg';
     font-family: var(--font-display);
     font-size: 22px;
     font-weight: 300;
+  }
+
+  /* Collection cards: 3 columns, 1 column below 1024px, 3 again on tablets */
+  .collections-intro {
+    max-width: 560px;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-24);
+    margin-top: var(--head-gap);
+  }
+
+  .card-img {
+    height: 460px;
+    margin-bottom: var(--space-24);
+  }
+
+  .card-lbl {
+    margin-bottom: var(--space-8);
+  }
+
+  .card h3 {
+    margin-bottom: 4px;
+  }
+
+  .card-style {
+    margin: 0 0 16px;
+    font-size: var(--fs-body-sm);
+  }
+
+  /* Partner list inside the brands overlap */
+  .brand-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-18);
+    margin: 36px 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .brand-list li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: baseline;
+  }
+
+  .wordmark {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: var(--ls-partner-mark);
+    text-transform: uppercase;
+  }
+
+  .brand-list small {
+    color: var(--umber);
+    font-size: var(--fs-caption);
+  }
+
+  @media (max-width: 1023px) {
+    .cards {
+      grid-template-columns: 1fr;
+      gap: var(--space-48);
+    }
+
+    .card-img {
+      height: 320px;
+    }
+
+    .brand-list {
+      gap: 22px;
+    }
+
+    .brand-list li {
+      flex-direction: column;
+      gap: 2px;
+      align-items: flex-start;
+    }
+
+    .wordmark {
+      line-height: 1.2;
+    }
+
+    .brand-list small {
+      line-height: 1.4;
+    }
+  }
+
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-24);
+    }
+
+    .card-img {
+      height: clamp(280px, 38vw, 380px);
+    }
+
+    .brand-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-24) var(--space-32);
+    }
+
+    .wordmark {
+      font-size: 24px;
+    }
   }
 
   /* Hero: full photo with the forest panel on the right (desktop), stacked below 1024px */
