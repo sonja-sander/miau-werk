@@ -1,0 +1,179 @@
+---
+import ImageCta from '../components/sections/ImageCta.astro';
+import NumberedGrid from '../components/sections/NumberedGrid.astro';
+import PageHero from '../components/sections/PageHero.astro';
+import Button from '../components/ui/Button.astro';
+import Photo from '../components/ui/Photo.astro';
+import { values } from '../data/steps';
+import { team } from '../data/team';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ctaImage from '../assets/images/about-cta-showroom.jpg';
+import heroImage from '../assets/images/about-hero-atelier.jpg';
+---
+
+<BaseLayout
+  title="Über uns – MIAU WERK"
+  description="Das Team von MIAU WERK: Küchenplanung, Interior Design und Qualitätskontrolle – und die Werte, auf die Sie sich verlassen können."
+>
+  <PageHero
+    image={heroImage}
+    alt="Im Planungsatelier: eine graue und eine getigerte Katze prüfen Grundrisse und Materialmuster auf dem Arbeitstisch"
+    label="Über uns"
+    position="50% 48%"
+  >
+    <Fragment slot="title">
+      Ein Team mit
+      <br />
+      feinem Gespür.
+    </Fragment>
+  </PageHero>
+
+  <section class="sec" aria-labelledby="attitude-title">
+    <div class="wrap split">
+      <div class="split-l">
+        <p class="lbl">Unsere Haltung</p>
+        <h2 id="attitude-title">
+          Mehr als nur
+          <br />
+          eine Küche.
+        </h2>
+      </div>
+      <div class="split-r">
+        <p class="lead">
+          Die Küche ist Treffpunkt, Rückzugsort und Mittelpunkt des Zuhauses. Deshalb planen wir
+          nicht nach Katalog, sondern nach Ihrem Alltag: wer kocht, wer mithilft, wo morgens die
+          Sonne hinfällt.
+        </p>
+        <p>Wir sind lieber gründlich als schnell – und lieber ehrlich als verkaufsstark.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="team-title">
+    <div class="wrap">
+      <p class="lbl">Das Team</p>
+      <h2 id="team-title">
+        Wer bei uns
+        <br />
+        die Fäden zieht.
+      </h2>
+      <div class="team">
+        {team.map((member) => (
+          <article class="pp">
+            <Photo
+              class="pp-img"
+              src={member.image}
+              alt={member.alt}
+              position="50% 30%"
+              sizes="(max-width: 767px) 100vw, 400px"
+            />
+            <h3>{member.name}</h3>
+            <p class="role">{member.role}</p>
+            <p>{member.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="values-title">
+    <div class="wrap">
+      <p class="lbl">Werte &amp; Arbeitsweise</p>
+      <h2 id="values-title">
+        Worauf Sie sich
+        <br />
+        verlassen können.
+      </h2>
+      <NumberedGrid items={values} variant="values" />
+    </div>
+  </section>
+
+  <ImageCta
+    image={ctaImage}
+    alt="Eine graublaue Katze mit grünen Augen sitzt auf einer Natursteininsel in einer modernen Ausstellungsküche"
+    size="auto 120%"
+    position="0% 55%"
+    md={{ size: 'auto 120%', position: '10% 30%' }}
+    sm={{ size: 'cover', position: '60% 30%' }}
+    labelledby="cta-title"
+  >
+    <p class="lbl">Mit Leidenschaft gestaltet</p>
+    <h2 id="cta-title">Lernen Sie uns kennen.</h2>
+    <p>In unserer Ausstellung – oder direkt bei Ihnen zu Hause.</p>
+    <Button variant="light" href="/termin">
+      TERMIN VEREINBAREN
+    </Button>
+  </ImageCta>
+</BaseLayout>
+
+<style>
+  .split {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--space-24);
+    align-items: start;
+  }
+
+  .split-l {
+    grid-column: 1 / 6;
+  }
+
+  .split-r {
+    grid-column: 7 / 13;
+  }
+
+  /* Team: three portraits */
+  .team {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-40);
+    margin-top: var(--head-gap);
+  }
+
+  .pp-img {
+    height: 440px;
+    margin-bottom: var(--space-24);
+  }
+
+  .pp h3 {
+    margin-bottom: 4px;
+    font-size: 24px;
+  }
+
+  .pp p {
+    font-size: var(--fs-body-sm);
+  }
+
+  .pp .role {
+    margin: 0 0 var(--space-12);
+    color: var(--forest);
+    font-weight: 600;
+  }
+
+  @media (max-width: 1023px) {
+    .split {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .team {
+      grid-template-columns: 1fr;
+      gap: var(--space-40);
+    }
+
+    .pp-img {
+      height: 360px;
+    }
+  }
+
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .team {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-24);
+    }
+
+    .pp-img {
+      height: 300px;
+    }
+  }
+</style>
