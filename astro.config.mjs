@@ -26,6 +26,7 @@ const fontsource = (pkg, weight) => ({
 
 export default defineConfig({
   output: 'static',
+  build: { inlineStylesheets: 'always' },
   ...(siteUrl && {
     site: siteUrl,
     integrations: [sitemap({ filter: (page) => !/\/404\/?$/.test(page) })],
