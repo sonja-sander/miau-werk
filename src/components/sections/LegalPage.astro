@@ -45,22 +45,21 @@ const { title } = Astro.props;
 
   .legal :global(h2) {
     margin: var(--space-56) 0 14px;
-    font-size: 28px;
+    font-size: var(--fs-h3);
     line-height: var(--lh-heading-3);
   }
 
   .legal :global(h3) {
     margin: var(--space-28) 0 var(--space-8);
     font-family: var(--font-display);
-    font-size: 18px;
+    font-size: var(--fs-h4);
     font-weight: 500;
   }
 
   .legal :global(p),
   .legal :global(li) {
     color: var(--umber);
-    font-size: 16px;
-    line-height: 1.7;
+    font-size: var(--fs-body);
   }
 
   .legal :global(p) {
@@ -77,7 +76,6 @@ const { title } = Astro.props;
     padding: var(--space-20) var(--space-24);
     background: var(--sand);
     font-size: var(--fs-caption);
-    line-height: 1.6;
   }
 
   /* The first heading after the notice starts without extra space, like the design's first h2 */
@@ -95,12 +93,6 @@ const { title } = Astro.props;
   @media (max-width: 1023px) {
     .legal :global(h2) {
       margin-top: 44px;
-      font-size: 24px;
-    }
-
-    .legal :global(p),
-    .legal :global(li) {
-      font-size: var(--fs-body-sm);
     }
 
     .legal .ph-note {

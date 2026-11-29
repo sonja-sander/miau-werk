@@ -283,7 +283,7 @@ const cardPositions: Record<Collection['id'], string> = {
 
   .signature-name {
     font-family: var(--font-display);
-    font-size: 22px;
+    font-size: var(--fs-h4);
     font-weight: 300;
   }
 
@@ -363,7 +363,7 @@ const cardPositions: Record<Collection['id'], string> = {
 
   .wordmark {
     font-family: var(--font-display);
-    font-size: 20px;
+    font-size: var(--fs-wordmark-sm);
     font-weight: 500;
     letter-spacing: var(--ls-partner-mark);
     text-transform: uppercase;
@@ -418,10 +418,6 @@ const cardPositions: Record<Collection['id'], string> = {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: var(--space-24) var(--space-32);
     }
-
-    .wordmark {
-      font-size: 24px;
-    }
   }
 
   /* Reviews: one large review over a photo, two smaller ones below */
@@ -462,8 +458,7 @@ const cardPositions: Record<Collection['id'], string> = {
   }
 
   .rv--big .qt {
-    font-size: 28px;
-    line-height: 1.4;
+    font-size: var(--fs-quote-lg);
   }
 
   .rv2 {
@@ -485,7 +480,7 @@ const cardPositions: Record<Collection['id'], string> = {
   .stars {
     margin: 0 0 var(--space-12);
     color: var(--forest);
-    font-size: 18px;
+    font-size: var(--fs-rating);
     letter-spacing: 0.12em;
   }
 
@@ -503,9 +498,9 @@ const cardPositions: Record<Collection['id'], string> = {
   .qt {
     margin: 0 0 var(--space-24);
     font-family: var(--font-display);
-    font-size: 21px;
+    font-size: var(--fs-quote);
     font-weight: 300;
-    line-height: 1.45;
+    line-height: var(--lh-quote);
   }
 
   .who {
@@ -532,10 +527,6 @@ const cardPositions: Record<Collection['id'], string> = {
     .rv--big .bd {
       margin: -60px 0 0;
       padding: var(--box-pad) clamp(24px, 4vw, 48px);
-    }
-
-    .rv--big .qt {
-      font-size: 22px;
     }
 
     .rv2 {
@@ -615,9 +606,9 @@ const cardPositions: Record<Collection['id'], string> = {
   .sub {
     margin: 0 0 16px;
     font-family: var(--font-display);
-    font-size: 24px;
+    font-size: var(--fs-subtitle);
     font-weight: 300;
-    line-height: 1.3;
+    line-height: var(--lh-snug);
   }
 
   .intro {
@@ -655,10 +646,6 @@ const cardPositions: Record<Collection['id'], string> = {
       padding: var(--box-pad) clamp(24px, 4vw, 48px);
       transform: none;
     }
-
-    .sub {
-      font-size: 20px;
-    }
   }
 
   @media (min-width: 768px) and (max-width: 1023px) {
@@ -686,19 +673,11 @@ const cardPositions: Record<Collection['id'], string> = {
     }
 
     .pan h1 {
-      margin-bottom: 10px;
-      font-size: 36px;
+      margin-bottom: var(--space-12);
     }
 
     .sub {
-      margin-bottom: 10px;
-      font-size: 17px;
-      line-height: 1.6;
-    }
-
-    .intro {
-      font-size: 15px;
-      line-height: 1.6;
+      margin-bottom: var(--space-12);
     }
 
     .pan .btns {

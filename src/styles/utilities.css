@@ -40,9 +40,9 @@
   font-size: var(--fs-h2s);
 }
 
-/* Larger intro paragraph (19px at every width in the design) */
+/* Larger intro paragraph */
 .lead {
-  font-size: 19px;
+  font-size: var(--fs-lead);
 }
 
 /* Underlined text link with an enlarged touch target */

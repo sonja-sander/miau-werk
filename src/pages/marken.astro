@@ -186,7 +186,7 @@ const groups = [
   }
 
   .bd p {
-    font-size: 16px;
+    font-size: var(--fs-body);
   }
 
   .bd .cat {
@@ -201,7 +201,7 @@ const groups = [
     display: block;
     margin: 0 0 var(--space-8);
     font-family: var(--font-display);
-    font-size: 30px;
+    font-size: var(--fs-wordmark);
     font-weight: 500;
     line-height: 1.1;
     letter-spacing: var(--ls-partner-mark);
@@ -212,7 +212,7 @@ const groups = [
     margin: 0 0 var(--space-20);
     color: var(--forest);
     font-family: var(--font-display);
-    font-size: 20px;
+    font-size: var(--fs-tagline);
   }
 
   .foc {
@@ -264,10 +264,6 @@ const groups = [
       padding: 32px 24px 36px;
       background: #fff;
     }
-
-    .wm {
-      font-size: 22px;
-    }
   }
 
   @media (min-width: 768px) and (max-width: 1023px) {
@@ -289,10 +285,6 @@ const groups = [
     .bd {
       margin-top: 0;
       padding: 32px 28px 36px;
-    }
-
-    .wm {
-      font-size: 24px;
     }
   }
 </style>

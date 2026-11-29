@@ -100,9 +100,9 @@ const materials = [
           />
           <div class="col-tx">
             <p class="lbl">{collection.label}</p>
-            <h2 id={`${collection.id}-title`} class="col-title">
+            <h3 id={`${collection.id}-title`} class="col-title">
               {collection.name}
-            </h2>
+            </h3>
             <p class="col-style">{collection.style}</p>
             <p>{collection.description}</p>
             <dl class="dl">
@@ -245,14 +245,16 @@ const materials = [
 
   .col-title {
     margin-bottom: var(--space-8);
-    font-size: var(--fs-h2-feature);
+    font-size: var(--fs-h3-feature);
+    font-weight: 300;
+    line-height: var(--lh-heading);
   }
 
   .col-style {
     margin: 0 0 var(--space-20);
     color: var(--forest);
     font-family: var(--font-display);
-    font-size: 20px;
+    font-size: var(--fs-tagline);
   }
 
   /* Material list in the overlap box */
@@ -278,7 +280,7 @@ const materials = [
 
   .mlist b {
     font-family: var(--font-display);
-    font-size: 22px;
+    font-size: var(--fs-h4);
     font-weight: 400;
   }
 
