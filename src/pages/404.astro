@@ -1,0 +1,38 @@
+---
+import Button from '../components/ui/Button.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Seite nicht gefunden – MIAU WERK"
+  description="Die angeforderte Seite wurde nicht gefunden."
+  noindex
+>
+  <section class="sec not-found" aria-labelledby="page-title">
+    <div class="wrap">
+      <p class="lbl">Fehler 404</p>
+      <h1 id="page-title">Seite nicht gefunden.</h1>
+      <p class="lead text">
+        Diese Seite gibt es nicht – vielleicht hat sich eine Katze auf die Tastatur gesetzt. Von der
+        Startseite aus finden Sie alles Weitere.
+      </p>
+      <div class="btns">
+        <Button variant="solid" href="/">
+          ZUR STARTSEITE
+        </Button>
+        <Button href="/kuechenausstellung">KÜCHENAUSSTELLUNG</Button>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding-top: clamp(64px, 8vw, 120px);
+  }
+
+  .text {
+    max-width: 560px;
+    margin-bottom: var(--space-32);
+  }
+</style>

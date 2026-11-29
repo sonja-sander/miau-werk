@@ -1,0 +1,116 @@
+---
+/**
+ * Layout of the legal pages (imprint, privacy): eyebrow, h1 and a narrow
+ * text column with a placeholder notice (design classes .legal-sec, .legal).
+ */
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<section class="sec legal-sec" aria-labelledby="page-title">
+  <div class="wrap">
+    <div class="legal-head">
+      <p class="lbl">Rechtliches</p>
+      <h1 id="page-title">{title}</h1>
+    </div>
+    <div class="legal">
+      <p class="ph-note">
+        Demo-Inhalt: MIAU WERK ist ein fiktives Küchenstudio und ein Portfolio-Projekt. Angaben in
+        eckigen Klammern sind Platzhalter und ersetzen keine rechtlich geprüften Texte.
+      </p>
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .legal-sec {
+    padding-top: clamp(64px, 8vw, 120px);
+  }
+
+  .legal-head {
+    margin-bottom: 72px;
+  }
+
+  .legal-head h1 {
+    margin: 0;
+  }
+
+  .legal {
+    max-width: 760px;
+  }
+
+  .legal :global(h2) {
+    margin: var(--space-56) 0 14px;
+    font-size: 28px;
+    line-height: var(--lh-heading-3);
+  }
+
+  .legal :global(h3) {
+    margin: var(--space-28) 0 var(--space-8);
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 500;
+  }
+
+  .legal :global(p),
+  .legal :global(li) {
+    color: var(--umber);
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  .legal :global(p) {
+    margin: 0 0 14px;
+  }
+
+  .legal :global(ul) {
+    margin: 0 0 14px;
+    padding-left: var(--space-20);
+  }
+
+  .legal .ph-note {
+    margin: 0 0 var(--space-56);
+    padding: var(--space-20) var(--space-24);
+    background: var(--sand);
+    font-size: var(--fs-caption);
+    line-height: 1.6;
+  }
+
+  /* The first heading after the notice starts without extra space, like the design's first h2 */
+  .legal .ph-note + :global(h2) {
+    margin-top: 0;
+  }
+
+  .legal :global(.stand) {
+    margin-top: var(--space-56);
+    padding-top: var(--space-20);
+    border-top: var(--stroke-hairline) solid var(--ink);
+    font-size: var(--fs-caption);
+  }
+
+  @media (max-width: 1023px) {
+    .legal :global(h2) {
+      margin-top: 44px;
+      font-size: 24px;
+    }
+
+    .legal :global(p),
+    .legal :global(li) {
+      font-size: var(--fs-body-sm);
+    }
+
+    .legal .ph-note {
+      margin-bottom: 44px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .legal-head {
+      margin-bottom: var(--space-48);
+    }
+  }
+</style>
