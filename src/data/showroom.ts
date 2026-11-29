@@ -32,11 +32,18 @@ export interface TourCollection {
 
 export const panorama = {
   /**
-   * Equirectangular panorama for the viewer, 7096 × 3548 WebP served unchanged from
-   * public/panoramas/. Photo Sphere Viewer downscales it on devices whose maximum
-   * WebGL texture size is smaller.
+   * Equirectangular panorama variants in public/panoramas/ (same projection and
+   * composition; generated with scripts/generate-panoramas.mjs from the unchanged
+   * 7096 × 3548 original). src/scripts/panorama-source.ts picks one per visit.
    */
-  src: '/panoramas/kueche-photosphere.webp',
+  sources: {
+    /** 1024 × 512, ~37 KB: Save-Data, 2G and small GPU texture limits. */
+    preview: '/panoramas/kueche-photosphere-1024.webp',
+    /** 4096 × 2048, ~0.6 MB: default for phones, tablets and most screens. */
+    standard: '/panoramas/kueche-photosphere-4096.webp',
+    /** 7096 × 3548, ~1.7 MB: original for large desktop viewports with capable GPUs. */
+    high: '/panoramas/kueche-photosphere.webp',
+  },
   /**
    * Optimised still of the same scene (4096 × 2048 JPEG from the design export) for
    * the loading, error and no-JavaScript states; astro:assets cannot process files in public/.

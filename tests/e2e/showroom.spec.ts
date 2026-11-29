@@ -6,7 +6,8 @@ test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-s
 test.describe.configure({ timeout: 90_000 });
 
 const viewer = (page: Page) => page.locator('#viewer');
-const PANORAMA = '**/panoramas/kueche-photosphere.webp';
+const ALL_PANORAMAS = '**/panoramas/*.webp';
+const HIGH_RES = '**/panoramas/kueche-photosphere.webp';
 
 async function openTour(page: Page) {
   await page.goto('/rundgang');
@@ -161,7 +162,7 @@ test.describe('360° showroom', () => {
   });
 
   test('shows an error with retry when the panorama cannot be loaded', async ({ page }) => {
-    await page.route(PANORAMA, (route) => route.fulfill({ status: 404, body: '' }));
+    await page.route(ALL_PANORAMAS, (route) => route.fulfill({ status: 404, body: '' }));
     await page.goto('/rundgang');
     await expect(viewer(page)).toHaveAttribute('data-state', 'error', { timeout: 60_000 });
     const alert = page.locator('[data-status="error"]');
@@ -169,10 +170,61 @@ test.describe('360° showroom', () => {
     await expect(alert).toContainText('konnte nicht geladen werden');
     await expect(page.getByRole('button', { name: 'Ansicht zurücksetzen' })).toBeDisabled();
 
-    await page.unroute(PANORAMA);
+    await page.unroute(ALL_PANORAMAS);
     await page.getByRole('button', { name: 'Erneut versuchen' }).click();
     await expect(viewer(page)).toHaveAttribute('data-state', 'ready', { timeout: 60_000 });
     await expect(alert).toBeHidden();
+  });
+
+  test('downloads exactly one panorama variant suited to the device', async ({
+    page,
+    isMobile,
+  }) => {
+    const panoramas: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('/panoramas/'))
+        panoramas.push(request.url().split('/').pop() ?? '');
+    });
+    await openTour(page);
+    // Desktop (1440px, fine pointer) gets the original, phones the 4096px variant.
+    const expected = isMobile ? 'kueche-photosphere-4096.webp' : 'kueche-photosphere.webp';
+    expect(panoramas).toEqual([expected]);
+    await expect(viewer(page)).toHaveAttribute('data-variant', isMobile ? 'standard' : 'high');
+  });
+
+  test('uses the preview variant when the browser asks to save data', async ({ page }) => {
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, 'connection', {
+        value: { saveData: true, effectiveType: '4g' },
+      }),
+    );
+    await openTour(page);
+    await expect(viewer(page)).toHaveAttribute('data-variant', 'preview');
+  });
+
+  test('falls back to a smaller variant when the chosen one fails', async ({ page }) => {
+    test.skip(
+      test.info().project.name !== 'desktop',
+      'the high-resolution variant is desktop only',
+    );
+    await page.route(HIGH_RES, (route) => route.fulfill({ status: 500, body: '' }));
+    await openTour(page);
+    await expect(viewer(page)).toHaveAttribute('data-variant', 'standard');
+  });
+
+  test('offers a restart after the WebGL context is lost', async ({ page }) => {
+    await openTour(page);
+    await page.evaluate(() =>
+      document
+        .querySelector<HTMLCanvasElement>('#viewer canvas')
+        ?.getContext('webgl2')
+        ?.getExtension('WEBGL_lose_context')
+        ?.loseContext(),
+    );
+    await expect(viewer(page)).toHaveAttribute('data-state', 'error');
+    await expect(page.locator('[data-status="error"]')).toContainText('unterbrochen');
+    await page.getByRole('button', { name: 'Erneut versuchen' }).click();
+    await expect(viewer(page)).toHaveAttribute('data-state', 'ready', { timeout: 60_000 });
   });
 
   test('falls back gracefully without WebGL 2', async ({ page }) => {

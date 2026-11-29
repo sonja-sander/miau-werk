@@ -9,9 +9,16 @@
  */
 import type { Viewer } from '@photo-sphere-viewer/core';
 import type { Hotspot, ViewAngle } from '../data/showroom';
+import {
+  choosePanoramaVariant,
+  panoramaCandidates,
+  readDeviceProfile,
+  type PanoramaSources,
+  type PanoramaVariant,
+} from './panorama-source';
 
 interface ShowroomConfig {
-  src: string;
+  sources: PanoramaSources;
   start: ViewAngle & { zoom: number };
   hotspots: Hotspot[];
 }
@@ -77,11 +84,12 @@ function openMaterialDialog(dialog: HTMLDialogElement, spot: Hotspot) {
   if (!dialog.open) dialog.showModal();
 }
 
-function supportsWebGL2(): boolean {
+/** WebGL 2 probe context (Photo Sphere Viewer 5 requires WebGL 2), or null. */
+function probeWebGL2(): WebGL2RenderingContext | null {
   try {
-    return document.createElement('canvas').getContext('webgl2') !== null;
+    return document.createElement('canvas').getContext('webgl2');
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -164,65 +172,33 @@ export function initShowroom(): void {
     void viewer.animate({ ...position, zoom: target.zoom ?? viewer.getZoomLevel(), speed });
   }
 
+  type Modules = [
+    typeof import('@photo-sphere-viewer/core'),
+    typeof import('@photo-sphere-viewer/markers-plugin'),
+  ];
+  let modules: Modules | null = null;
+  /** Chosen panorama variant followed by smaller fallbacks. */
+  let candidates: PanoramaVariant[] = [];
+
   async function start() {
     if (viewer || viewerRoot.dataset['state'] === 'loading') return;
-    if (!supportsWebGL2()) {
+    const gl = probeWebGL2();
+    if (!gl) {
       setState('unsupported');
       return;
     }
+    candidates = panoramaCandidates(choosePanoramaVariant(readDeviceProfile(gl)));
+    // Release the probe context right away; browsers limit the number of live contexts.
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
     setState('loading');
     const run = ++generation;
     try {
-      const [{ Viewer: PhotoSphereViewer }, { MarkersPlugin }] = await Promise.all([
+      modules ??= await Promise.all([
         import('@photo-sphere-viewer/core'),
         import('@photo-sphere-viewer/markers-plugin'),
       ]);
       if (run !== generation) return; // destroyed while loading
-      const markers = config.hotspots.map((spot) => ({
-        id: spot.id,
-        position: { yaw: toRad(spot.yaw), pitch: toRad(spot.pitch) },
-        element: createHotspotButton(spot, (selected, button) => {
-          if (!dialog) return;
-          opener = button;
-          openMaterialDialog(dialog, selected);
-        }),
-        // The dot (first child) sits on the material; the label extends to the right.
-        anchor: 'left center',
-      }));
-      const instance = new PhotoSphereViewer({
-        container: viewerRoot,
-        panorama: config.src,
-        navbar: false,
-        loadingTxt: '',
-        keyboard: false,
-        mousewheel: true,
-        mousewheelCtrlKey: false,
-        touchmoveTwoFingers: false,
-        defaultYaw: toRad(config.start.yaw),
-        defaultPitch: toRad(config.start.pitch),
-        defaultZoomLvl: config.start.zoom,
-        minFov: 30,
-        maxFov: 90,
-        plugins: [MarkersPlugin.withConfig({ markers })],
-      });
-      viewer = instance;
-      instance.addEventListener(
-        'ready',
-        () => {
-          syncCamera();
-          setState('ready');
-        },
-        { once: true },
-      );
-      instance.addEventListener('panorama-error', () => {
-        destroy();
-        setState('error', 'Das Panorama konnte nicht geladen werden.');
-      });
-      instance.addEventListener('position-updated', syncCamera);
-      instance.addEventListener('zoom-updated', () => {
-        syncCamera();
-        updateControls();
-      });
+      createViewer(candidates[0] ?? 'standard');
     } catch (error) {
       destroy();
       const unsupported = error instanceof Error && /webgl/i.test(error.message);
@@ -230,12 +206,87 @@ export function initShowroom(): void {
     }
   }
 
-  function destroy() {
-    generation++;
-    if (dialog?.open) dialog.close();
+  /** Releases the current viewer without changing the visible state. */
+  function teardownViewer() {
     viewer?.destroy();
     viewer = null;
     viewerRoot.replaceChildren();
+  }
+
+  function createViewer(variant: PanoramaVariant) {
+    if (!modules) return;
+    const [{ Viewer: PhotoSphereViewer }, { MarkersPlugin }] = modules;
+    viewerRoot.dataset['variant'] = variant;
+    const markers = config.hotspots.map((spot) => ({
+      id: spot.id,
+      position: { yaw: toRad(spot.yaw), pitch: toRad(spot.pitch) },
+      element: createHotspotButton(spot, (selected, button) => {
+        if (!dialog) return;
+        opener = button;
+        openMaterialDialog(dialog, selected);
+      }),
+      // The dot (first child) sits on the material; the label extends to the right.
+      anchor: 'left center',
+    }));
+    const instance = new PhotoSphereViewer({
+      container: viewerRoot,
+      panorama: config.sources[variant],
+      navbar: false,
+      loadingTxt: '',
+      keyboard: false,
+      mousewheel: true,
+      mousewheelCtrlKey: false,
+      touchmoveTwoFingers: false,
+      defaultYaw: toRad(config.start.yaw),
+      defaultPitch: toRad(config.start.pitch),
+      defaultZoomLvl: config.start.zoom,
+      minFov: 30,
+      maxFov: 90,
+      plugins: [MarkersPlugin.withConfig({ markers })],
+    });
+    viewer = instance;
+    instance.addEventListener(
+      'ready',
+      () => {
+        syncCamera();
+        setState('ready');
+        watchContextLoss();
+      },
+      { once: true },
+    );
+    instance.addEventListener('panorama-error', () => {
+      // Fall back to the next smaller variant before giving up.
+      const next = candidates[candidates.indexOf(variant) + 1];
+      teardownViewer();
+      if (next) createViewer(next);
+      else {
+        generation++;
+        setState('error', 'Das Panorama konnte nicht geladen werden.');
+      }
+    });
+    instance.addEventListener('position-updated', syncCamera);
+    instance.addEventListener('zoom-updated', () => {
+      syncCamera();
+      updateControls();
+    });
+  }
+
+  /** The browser may drop the WebGL context (GPU reset, memory pressure): offer a restart. */
+  function watchContextLoss() {
+    viewerRoot.querySelector('canvas')?.addEventListener(
+      'webglcontextlost',
+      () => {
+        destroy();
+        setState('error', 'Die 3D-Darstellung wurde vom Browser unterbrochen.');
+      },
+      { once: true },
+    );
+  }
+
+  function destroy() {
+    generation++;
+    if (dialog?.open) dialog.close();
+    teardownViewer();
     if (viewerRoot.dataset['state'] !== 'error' && viewerRoot.dataset['state'] !== 'unsupported') {
       setState('idle');
     }

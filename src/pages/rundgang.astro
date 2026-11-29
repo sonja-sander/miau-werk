@@ -10,7 +10,11 @@ import { primaryCta, site } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const active = tourCollections.find((collection) => collection.available) ?? tourCollections[0];
-const viewerConfig = JSON.stringify({ src: panorama.src, start: panorama.start, hotspots });
+const viewerConfig = JSON.stringify({
+  sources: panorama.sources,
+  start: panorama.start,
+  hotspots,
+});
 ---
 
 <BaseLayout
