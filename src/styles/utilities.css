@@ -132,6 +132,11 @@
   .btns > * {
     flex: 1 1 100%;
   }
+
+  /* Full-width buttons need no wide side padding; keeps labels on one line down to 320px */
+  .btns > .btn {
+    padding-inline: var(--space-18);
+  }
 }
 
 /* Notice line with a brass bar (rendered with the paragraph spacing in the design) */
