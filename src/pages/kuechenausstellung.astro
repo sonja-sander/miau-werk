@@ -50,14 +50,14 @@ const materials = [
 
   <section class="sec" aria-labelledby="welcome-title">
     <div class="wrap two">
-      <div class="two-l">
+      <div class="two-l" data-reveal>
         <h2 id="welcome-title">
           Willkommen in
           <br />
           unserer Ausstellung.
         </h2>
       </div>
-      <div class="two-r">
+      <div class="two-r" data-reveal>
         <p class="lead">
           Auf unserer Ausstellungsfläche in Heidelberg stehen Küchen, die Sie anfassen, öffnen und
           ausprobieren können. Fronten, Arbeitsplatten und Armaturen erleben Sie im Original – bei
@@ -83,8 +83,12 @@ const materials = [
 
   <section class="sec" aria-labelledby="collections-title">
     <div class="wrap">
-      <p class="lbl">Drei Kollektionen</p>
-      <h2 id="collections-title">Finden Sie Ihren Stil.</h2>
+      <p class="lbl" data-reveal>
+        Drei Kollektionen
+      </p>
+      <h2 id="collections-title" data-reveal>
+        Finden Sie Ihren Stil.
+      </h2>
       {collections.map((collection, index) => (
         <article
           id={collection.id}
@@ -92,13 +96,14 @@ const materials = [
           aria-labelledby={`${collection.id}-title`}
         >
           <Photo
+            data-reveal="image"
             class="col-img"
             src={collection.image}
             alt={collection.alt}
             position={rowPositions[collection.id]}
             sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 720px"
           />
-          <div class="col-tx">
+          <div class="col-tx" data-reveal>
             <p class="lbl">{collection.label}</p>
             <h3 id={`${collection.id}-title`} class="col-title">
               {collection.name}

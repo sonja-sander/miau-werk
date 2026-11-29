@@ -30,7 +30,7 @@ import heroImage from '../assets/images/about-hero-atelier.jpg';
 
   <section class="sec" aria-labelledby="attitude-title">
     <div class="wrap split">
-      <div class="split-l">
+      <div class="split-l" data-reveal>
         <p class="lbl">Unsere Haltung</p>
         <h2 id="attitude-title">
           Mehr als nur
@@ -38,7 +38,7 @@ import heroImage from '../assets/images/about-hero-atelier.jpg';
           eine Küche.
         </h2>
       </div>
-      <div class="split-r">
+      <div class="split-r" data-reveal>
         <p class="lead">
           Die Küche ist Treffpunkt, Rückzugsort und Mittelpunkt des Zuhauses. Deshalb planen wir
           nicht nach Katalog, sondern nach Ihrem Alltag: wer kocht, wer mithilft, wo morgens die
@@ -51,13 +51,15 @@ import heroImage from '../assets/images/about-hero-atelier.jpg';
 
   <section class="sec" aria-labelledby="team-title">
     <div class="wrap">
-      <p class="lbl">Das Team</p>
-      <h2 id="team-title">
+      <p class="lbl" data-reveal>
+        Das Team
+      </p>
+      <h2 id="team-title" data-reveal>
         Wer bei uns
         <br />
         die Fäden zieht.
       </h2>
-      <div class="team">
+      <div class="team" data-reveal-group>
         {team.map((member) => (
           <article class="pp">
             <Photo
@@ -78,8 +80,10 @@ import heroImage from '../assets/images/about-hero-atelier.jpg';
 
   <section class="sec" aria-labelledby="values-title">
     <div class="wrap">
-      <p class="lbl">Werte &amp; Arbeitsweise</p>
-      <h2 id="values-title">
+      <p class="lbl" data-reveal>
+        Werte &amp; Arbeitsweise
+      </p>
+      <h2 id="values-title" data-reveal>
         Worauf Sie sich
         <br />
         verlassen können.

@@ -44,8 +44,9 @@ const cardPositions: Record<Collection['id'], string> = {
 ---
 
 <BaseLayout>
-  <section class="hero" aria-labelledby="hero-title">
+  <section class="hero" aria-labelledby="hero-title" data-hero>
     <Photo
+      data-hero-image
       class="hero-img"
       src={heroImage}
       alt="Salbeigrüne Küche mit Marmorinsel und Messingleuchten, eine Katze schläft auf einem Leinentuch auf der Kücheninsel"
@@ -57,18 +58,22 @@ const cardPositions: Record<Collection['id'], string> = {
       priority
     />
     <div class="pan dk">
-      <p class="lbl">MIAU WERK · Küchenstudio Heidelberg</p>
-      <h1 id="hero-title">
+      <p class="lbl" data-hero-item>
+        MIAU WERK · Küchenstudio Heidelberg
+      </p>
+      <h1 id="hero-title" data-hero-item>
         Küchen zum
         <br />
         Wohlfühlen.
       </h1>
-      <p class="sub">Wo aus Küchen Lieblingsplätze werden.</p>
-      <p class="intro">
+      <p class="sub" data-hero-item>
+        Wo aus Küchen Lieblingsplätze werden.
+      </p>
+      <p class="intro" data-hero-item>
         Entdecken Sie individuelle Küchenkonzepte, zeitloses Design und Räume, in denen man gerne
         verweilt.
       </p>
-      <div class="btns">
+      <div class="btns" data-hero-item>
         <Button variant="light" href="/kuechenausstellung">
           KÜCHEN ENTDECKEN
         </Button>
@@ -109,12 +114,16 @@ const cardPositions: Record<Collection['id'], string> = {
 
   <section class="sec" aria-labelledby="collections-title">
     <div class="wrap">
-      <p class="lbl">Küchenausstellung</p>
-      <h2 id="collections-title">Räume, die inspirieren.</h2>
-      <p class="lead collections-intro">
+      <p class="lbl" data-reveal>
+        Küchenausstellung
+      </p>
+      <h2 id="collections-title" data-reveal>
+        Räume, die inspirieren.
+      </h2>
+      <p class="lead collections-intro" data-reveal>
         Entdecken Sie unsere Küchenausstellung und finden Sie den Stil, der zu Ihnen passt.
       </p>
-      <div class="cards">
+      <div class="cards" data-reveal-group>
         {collections.map((collection) => (
           <article class="card">
             <Photo
@@ -166,8 +175,10 @@ const cardPositions: Record<Collection['id'], string> = {
 
   <section class="sec" aria-labelledby="process-title">
     <div class="wrap">
-      <p class="lbl">So arbeiten wir</p>
-      <h2 id="process-title">
+      <p class="lbl" data-reveal>
+        So arbeiten wir
+      </p>
+      <h2 id="process-title" data-reveal>
         In vier Schritten
         <br />
         zur Traumküche.
@@ -178,8 +189,10 @@ const cardPositions: Record<Collection['id'], string> = {
 
   <section class="sec" aria-labelledby="reviews-title">
     <div class="wrap">
-      <p class="lbl">Kundenstimmen</p>
-      <h2 id="reviews-title">
+      <p class="lbl" data-reveal>
+        Kundenstimmen
+      </p>
+      <h2 id="reviews-title" data-reveal>
         Lieblingsplätze
         <br />
         unserer Kunden.
@@ -189,7 +202,7 @@ const cardPositions: Record<Collection['id'], string> = {
       </p>
       <div class="revs">
         {featuredReview && (
-          <figure class="rv rv--big">
+          <figure class="rv rv--big" data-reveal>
             <div class="bd">
               <p class="stars">
                 <span role="img" aria-label={`Bewertung: ${featuredReview.rating} von 5`}>
@@ -212,7 +225,7 @@ const cardPositions: Record<Collection['id'], string> = {
             />
           </figure>
         )}
-        <div class="rv2">
+        <div class="rv2" data-reveal-group>
           {smallReviews.map((review, index) => {
             const photo = smallReviewPhotos[index];
             return (

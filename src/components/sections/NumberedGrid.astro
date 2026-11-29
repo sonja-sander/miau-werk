@@ -12,7 +12,7 @@ interface Props {
 const { items } = Astro.props;
 ---
 
-<ol class="grid" role="list">
+<ol class="grid" role="list" data-reveal-group>
   {items.map((item, index) => (
     <li>
       <span class="n" aria-hidden="true">

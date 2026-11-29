@@ -12,9 +12,13 @@ interface Props {
   title?: string;
   description?: string;
   noindex?: boolean;
+  /** Load the GSAP motion layer (off for pages without animated content). */
+  motion?: boolean;
+  /** Render the site header and footer (off for the full-screen 360° tour). */
+  chrome?: boolean;
 }
 
-const { title, description, noindex } = Astro.props;
+const { title, description, noindex, motion = true, chrome = true } = Astro.props;
 ---
 
 <!doctype html>
@@ -25,16 +29,32 @@ const { title, description, noindex } = Astro.props;
     <Seo title={title} description={description} noindex={noindex} />
     <Font cssVariable="--font-display" />
     <Font cssVariable="--font-text" />
+    {motion && <script is:inline>
+      (() => {
+        // Hide reveal targets only with JavaScript and without reduced motion.
+        // If the motion module does not report back, show everything after 3s.
+        const root = document.documentElement;
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          root.classList.add('motion');
+          setTimeout(() => {
+            if (root.dataset.motion !== 'ready') root.classList.remove('motion');
+          }, 3000);
+        }
+      })();
+    </script>}
   </head>
   <body>
     <a class="skip-link" href="#main">
       Zum Inhalt springen
     </a>
-    <Header />
+    {chrome && <Header />}
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer />
+    {chrome && <Footer />}
+    {motion && <script>
+      import '../scripts/motion';
+    </script>}
   </body>
 </html>
 

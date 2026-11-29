@@ -44,7 +44,7 @@ const groups = [
 
   <section class="sec" aria-labelledby="brands-title">
     <div class="wrap intro">
-      <div class="intro-l">
+      <div class="intro-l" data-reveal>
         <p class="lbl">Herstellerübersicht</p>
         <h2 id="brands-title">
           Vier Marken.
@@ -52,7 +52,7 @@ const groups = [
           Ein Anspruch.
         </h2>
       </div>
-      <div class="intro-r">
+      <div class="intro-r" data-reveal>
         <p class="lead">
           Vier Hersteller, die sich ergänzen: zwei für Möbel und Design, zwei für die Technik
           dahinter. So entsteht aus jeder Planung eine stimmige Küche.
@@ -67,7 +67,7 @@ const groups = [
             <h3 id={`group-${group.group}`}>{group.title}</h3>
             <span>{group.range}</span>
           </div>
-          <div class="bgrid">
+          <div class="bgrid" data-reveal-group>
             {brands
               .filter((brand) => brand.group === group.group)
               .map((brand) => (

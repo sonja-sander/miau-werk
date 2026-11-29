@@ -3,6 +3,9 @@ import { expect, test } from '@playwright/test';
 import { contentPages } from './routes';
 
 test.describe('accessibility (axe, WCAG 2.2 A/AA)', () => {
+  // Audit the final state: mid-animation opacity would distort colour-contrast results.
+  test.use({ reducedMotion: 'reduce' });
+
   for (const { path } of contentPages) {
     test(`${path} has no detectable violations`, async ({ page }) => {
       await page.goto(path);

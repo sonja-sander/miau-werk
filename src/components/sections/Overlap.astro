@@ -24,10 +24,11 @@ const { image, alt, imageSide, position, md, shifted = false } = Astro.props;
 ---
 
 <div class:list={['wrap', 'ov', `ov--${imageSide}`, { 'ov--shifted': shifted }]}>
-  <div class="tx">
+  <div class="tx" data-reveal>
     <slot />
   </div>
   <Photo
+    data-reveal="image"
     class="img"
     src={image}
     alt={alt}

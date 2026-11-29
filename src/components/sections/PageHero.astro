@@ -23,8 +23,9 @@ const ratio = image.width / image.height;
 const sizes = `(max-width: 1023px) max(100vw, ${Math.ceil(480 * ratio)}px), max(100vw, ${Math.ceil(560 * ratio)}px)`;
 ---
 
-<section class="phero" aria-labelledby="page-title">
+<section class="phero" aria-labelledby="page-title" data-hero>
   <Photo
+    data-hero-image
     class="phero-img"
     src={image}
     alt={alt}
@@ -34,11 +35,17 @@ const sizes = `(max-width: 1023px) max(100vw, ${Math.ceil(480 * ratio)}px), max(
     priority
   />
   <div class="in dk">
-    <p class="lbl">{label}</p>
-    <h1 id="page-title">
+    <p class="lbl" data-hero-item>
+      {label}
+    </p>
+    <h1 id="page-title" data-hero-item>
       <slot name="title" />
     </h1>
-    <slot />
+    {Astro.slots.has('default') && (
+      <div data-hero-item>
+        <slot />
+      </div>
+    )}
   </div>
 </section>
 

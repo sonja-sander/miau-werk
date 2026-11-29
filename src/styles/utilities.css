@@ -148,6 +148,18 @@
   font-size: var(--fs-caption);
 }
 
+/*
+ * Motion start states (src/scripts/motion.ts). Only applied while `html.motion` is set,
+ * i.e. with JavaScript, without reduced motion and until GSAP takes over.
+ */
+.motion [data-hero-item],
+.motion [data-reveal]:not([data-reveal='image']),
+.motion [data-reveal='image'] img,
+.motion [data-reveal-group] > * {
+  visibility: hidden;
+  opacity: 0;
+}
+
 /* Light text on dark or photo grounds */
 .dk {
   color: var(--on-dark);
