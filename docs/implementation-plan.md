@@ -4,7 +4,7 @@
 
 | Phase                    | Status                      |
 | ------------------------ | --------------------------- |
-| A – Fundament            | in Arbeit                   |
+| A – Fundament            | abgeschlossen (2026-11-29)  |
 | B – Layout & Komponenten | offen (wartet auf Freigabe) |
 | C – Seiten               | offen                       |
 | D – Motion & Showroom    | offen                       |
@@ -12,19 +12,41 @@
 
 ### Phase A – Checkliste
 
-- [ ] A1 Implementierungsplan im Repository
-- [ ] A2 Astro-Projekt mit striktem TypeScript und Node 24
-- [ ] A3 ESLint und Prettier
-- [ ] A4 GitHub-Actions-CI
-- [ ] A5 Design-Tokens, Basis-Styles, selbst gehostete Schriften
-- [ ] A6 Bilder und Panorama übernehmen
+- [x] A1 Implementierungsplan im Repository – `d231503`
+- [x] A2 Astro-Projekt mit striktem TypeScript und Node 24 – `de19682`
+- [x] A3 ESLint und Prettier – `3916360`
+- [x] A4 GitHub-Actions-CI – `3c27add`
+- [x] A5 Design-Tokens, Basis-Styles, selbst gehostete Schriften – `1eb3485`
+- [x] A6 Bilder und Panorama übernehmen – `bb9d5d9`
+
+### Technische Entscheidungen (Phase A)
+
+- **Astro 7.4.13**, statischer Output, TS-Preset `astro/tsconfigs/strictest`.
+- **TypeScript 6.0.3** statt 7.x: `typescript-eslint@8.74.0` setzt `typescript >=4.8.4 <6.1.0` voraus, `@astrojs/check@0.9.12` `^5 || ^6`.
+- **Node 24** in `.nvmrc` und `engines` (`>=24 <25`); Astro 7 verlangt `>=22.23.4`.
+- **Schriften** über die Astro-Fonts-API (`fontProviders.fontsource()`): Die WOFF2-Dateien werden beim Build geladen und unter `/_astro/fonts/` ausgeliefert. Der Build braucht deshalb Netzwerkzugriff auf die Fontsource-API; im Browser gibt es keine externen Anfragen. Preloads folgen erst in Phase E gezielt.
+- **`.gitattributes`** mit `eol=lf`, damit `format:check` auf Windows (`core.autocrlf=true`) und in CI übereinstimmt.
+- `docs/design/**` ist von ESLint (`globalIgnores`), Prettier (`.prettierignore`) und TypeScript (`exclude`) ausgenommen; `CLAUDE.md` wird ebenfalls nicht von Prettier formatiert.
 
 ### Validierungsprotokoll
 
 Hier werden nur tatsächlich ausgeführte Prüfungen mit ihrem Ergebnis eingetragen.
 
-| Schritt | Befehl | Ergebnis |
-| ------- | ------ | -------- |
+| Schritt | Befehl                                              | Ergebnis                                                                          |
+| ------- | --------------------------------------------------- | --------------------------------------------------------------------------------- |
+| A2      | `npm run check`                                     | 0 errors, 0 warnings, 0 hints (lokal, Node 24.18.0)                               |
+| A2      | `npm run build`                                     | 1 Seite gebaut, erfolgreich                                                       |
+| A3      | `npm run lint`                                      | keine Befunde                                                                     |
+| A3      | `npm run format:check`                              | zuerst 1 Befund (`docs/implementation-plan.md`), nach `prettier --write` sauber   |
+| A3      | `npx eslint docs/design/_runtime/support.js`        | „File ignored because of a matching ignore pattern“ → Ignore greift               |
+| A3      | `npx prettier --check docs/design/Main.dc.html`     | Datei ignoriert, kein Befund                                                      |
+| A4–A6   | `check`, `lint`, `format:check`, `build`            | jeweils fehlerfrei                                                                |
+| A5      | Build-Output prüfen                                 | 5 WOFF2-Dateien in `dist/_astro/fonts/`, keine externen URLs in `dist/index.html` |
+| A6      | SHA-256-Vergleich Original ↔ Kopie                  | 19/19 identisch; `docs/design/assets` weiterhin 25 Dateien                        |
+| A6      | `git diff --stat 4ce935a HEAD -- docs/design`       | leer → Design-Export unverändert                                                  |
+| A       | GitHub Actions Run `46289631498` (Commit `bb9d5d9`) | erfolgreich: Checkout, Node 24.22.3, `npm ci`, check, lint, format:check, build   |
+
+`npm run test` existiert in Phase A noch nicht (Playwright folgt in Schritt 18) und wurde daher nicht ausgeführt.
 
 ### Asset-Zuordnung (A6)
 
