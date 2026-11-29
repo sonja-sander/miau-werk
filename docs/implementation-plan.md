@@ -26,6 +26,34 @@ Hier werden nur tatsächlich ausgeführte Prüfungen mit ihrem Ergebnis eingetra
 | Schritt | Befehl | Ergebnis |
 | ------- | ------ | -------- |
 
+### Asset-Zuordnung (A6)
+
+Die Dateien sind aus `docs/design/assets/` **kopiert** (SHA-256 identisch, das Original bleibt unverändert).
+
+| Neue Datei                                         | Original (`docs/design/assets/`)       | Verwendung im Design                                          |
+| -------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------- |
+| `src/assets/images/home-hero-sage.jpg`             | `d066315fa3f908c07ed29ffe4c0558e1.jpg` | Startseiten-Hero (`i-hero`)                                   |
+| `src/assets/images/collection-sage.jpg`            | `a71eea0ce28f673634fa9731927b2d1e.jpg` | Sage Collection (`i-sage`)                                    |
+| `src/assets/images/collection-ivory.png`           | `f5a55ddae859a0914b4ef176db5d40cd.png` | Ivory Collection (`i-luna`)                                   |
+| `src/assets/images/collection-oak.jpg`             | `4605ecaf4800a3de45b91bf2dc2a995c.jpg` | Oak Collection (`i-oakc`, `i-oakr`, `i-ctak`)                 |
+| `src/assets/images/kitchen-dark-green-siamese.jpg` | `9e5612f8de854258dcb2429bd755071e.jpg` | Marken-Teaser, Siamens (`mk`, `i-siam`)                       |
+| `src/assets/images/material-samples.jpg`           | `c9d0d30a533d6084ca26af247a444995.jpg` | Intro, Materialien, Marken-CTA (`i-intro`, `i-mat`, `i-ctam`) |
+| `src/assets/images/review-dark-green-country.jpg`  | `60a14ed3f0cda3a45dbd0fc73d21cf40.jpg` | Kundenstimme 2 (`i-rv2`)                                      |
+| `src/assets/images/cta-dark-green-window.jpg`      | `d477104546e006d0680d85ed602b8ed1.jpg` | Abschluss-CTA Startseite (`i-fin`)                            |
+| `src/assets/images/brand-miaubilia.jpg`            | `f0de93fa984448cb4d58532a43c6d9bf.jpg` | Marke Miaubilia (`i-miau`)                                    |
+| `src/assets/images/brand-haeckater.jpg`            | `8e50f2e32a2c0cb0e771ca32d630c59d.jpg` | Marke Häckater (`i-haeck`)                                    |
+| `src/assets/images/brand-mielze.png`               | `699fc83935a22bef3f8524cbd0ddbe3d.png` | Marke Mielze (`i-dark`)                                       |
+| `src/assets/images/about-hero-atelier.jpg`         | `be3462251ec89f1bae93b606265f1937.jpg` | Über-uns-Hero (`i-uhero`)                                     |
+| `src/assets/images/team-herr-miez.jpg`             | `061d446ece68a14d5d55e26b72edf1f8.jpg` | Team: Herr Miez (`i-pm`)                                      |
+| `src/assets/images/team-luna.jpg`                  | `07eb96045e00857f79ccad69595e0285.jpg` | Team: Luna (`i-pl`)                                           |
+| `src/assets/images/team-herr-kruemel.jpg`          | `bfc063cafce2059e9c6e607346641621.jpg` | Team: Herr Krümel (`i-pk`)                                    |
+| `src/assets/images/about-cta-showroom.jpg`         | `7382405b22cb540b8c2fa6d31b24958a.jpg` | Über-uns-CTA (`i-uct`)                                        |
+| `src/assets/images/appointment-hero.jpg`           | `201c623a0b2f0631f5345a126443df52.jpg` | Termin-Hero (`i-thero`)                                       |
+| `src/assets/images/studio-facade.jpg`              | `bc35583b2584c9002450e366c52aa835.jpg` | Studio-Fassade Termin (`i-tside`)                             |
+| `public/panoramas/sage-kitchen.jpg`                | `06bce5ebc6a8c28a2e3f48d8f6eb7368.jpg` | 360°-Panorama Sage (`i-pano`)                                 |
+
+Nicht übernommen: `fe37506e…jpg` (byte-identisches Duplikat von `c9d0d30a…jpg`), `a14cde80…png` (Oak-Foto aus dem Rundgang-Prototyp, kein Panorama), `e88c9db0…png`, `9a4dc346…png`, `fea07781…png`, `ea459897…png` (im Design nicht verwendet).
+
 ## Kontext
 
 Das Repository enthält bisher nur `CLAUDE.md`, `.gitignore` und den originalen Claude-Design-Export unter `docs/design/`. Ziel ist eine produktionsreife Astro-Website, die das Design 1:1 übernimmt. Dazu kommen dezente GSAP-Animationen und ein virtueller 360°-Showroom (Photo Sphere Viewer + Markers Plugin) für eine Küche. Die Umsetzung erfolgt in kleinen, atomaren Commits auf `feature/initial-website`.
@@ -230,7 +258,7 @@ Validierung nach jedem Schritt, sobald verfügbar: `npm run check && npm run lin
 | A3  | ESLint (flat config: typescript-eslint, eslint-plugin-astro) + Prettier (prettier-plugin-astro); Scripts `lint`, `format`, `format:check`                              | `eslint.config.js`, `.prettierrc.json`, `.prettierignore`                                                                                                                                   | `docs/design/**`, `dist`, `.astro` ignoriert; `lint` und `format:check` grün; `git status` zeigt keine Änderungen in `docs/design`     | `npm run lint`, `npm run format:check`                                          | `chore: configure ESLint and Prettier`                            |
 | A4  | GitHub-Actions-CI: Push/PR → `npm ci`, `check`, `lint`, `format:check`, `build` (Node aus `.nvmrc`, npm-Cache)                                                         | `.github/workflows/ci.yml`                                                                                                                                                                  | Lauf auf GitHub nach dem Push grün (Ergebnis per `gh run list/view` geprüft, falls `gh` verfügbar)                                     | lokal dieselben Befehle                                                         | `ci: add GitHub Actions validation workflow`                      |
 | A5  | Design-Tokens, Basis-Styles, selbst gehostete Schriften (Raleway 300/400/500, Open Sans 400/600, woff2 latin; Weg: Astro-Fonts-API, falls stabil, sonst `@fontsource`) | `src/styles/{tokens,fonts,base}.css`, ggf. `public/fonts/*`                                                                                                                                 | Alle Tokens aus tokens.json als Custom Properties + fluide Werte; Platzhalter-Seite nutzt sie; keine Anfrage an Google im Build-Output | `check`, `lint`, `format:check`, `build`, grep auf `fonts.googleapis` in `dist` | `feat(design-system): define design tokens and self-hosted fonts` |
-| A6  | Bilder **kopieren** (nicht verschieben), semantisch benennen, Duplikat und ungenutzte PNGs weglassen; Panorama nach `public/panoramas/sage-kitchen.jpg`                | `src/assets/images/*`, `public/panoramas/sage-kitchen.jpg`, Zuordnungstabelle im Plan                                                                                                       | 19 Bilder + 1 Panorama; Hash-Vergleich zeigt identische Kopien; `docs/design` unverändert                                              | `build`, `git status docs/design`                                               | `chore(assets): add kitchen photography and panorama`             |
+| A6  | Bilder **kopieren** (nicht verschieben), semantisch benennen, Duplikat und ungenutzte PNGs weglassen; Panorama nach `public/panoramas/sage-kitchen.jpg`                | `src/assets/images/*`, `public/panoramas/sage-kitchen.jpg`, Zuordnungstabelle im Plan                                                                                                       | 18 Bilder + 1 Panorama; Hash-Vergleich zeigt identische Kopien; `docs/design` unverändert                                              | `build`, `git status docs/design`                                               | `chore(assets): add kitchen photography and panorama`             |
 
 **Abschluss Phase A:** `git push origin feature/initial-website`, CI-Status prüfen und den Bericht liefern: Commits und Hashes, installierte Abhängigkeiten mit Versionen aus `package.json`, wörtliche Ergebnisse aller ausgeführten Prüfungen, Push- und CI-Status sowie Einschränkungen. **Dann stoppen.**
 
