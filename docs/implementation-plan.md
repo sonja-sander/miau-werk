@@ -1,0 +1,273 @@
+# MIAU WERK – Analyse & Implementierungsplan (Astro)
+
+## Status
+
+| Phase | Status |
+|---|---|
+| A – Fundament | in Arbeit |
+| B – Layout & Komponenten | offen (wartet auf Freigabe) |
+| C – Seiten | offen |
+| D – Motion & Showroom | offen |
+| E – Qualität | offen |
+
+### Phase A – Checkliste
+- [ ] A1 Implementierungsplan im Repository
+- [ ] A2 Astro-Projekt mit striktem TypeScript und Node 24
+- [ ] A3 ESLint und Prettier
+- [ ] A4 GitHub-Actions-CI
+- [ ] A5 Design-Tokens, Basis-Styles, selbst gehostete Schriften
+- [ ] A6 Bilder und Panorama übernehmen
+
+### Validierungsprotokoll
+Hier werden nur tatsächlich ausgeführte Prüfungen mit ihrem Ergebnis eingetragen.
+
+| Schritt | Befehl | Ergebnis |
+|---|---|---|
+
+## Kontext
+
+Das Repository enthält bisher nur `CLAUDE.md`, `.gitignore` und den originalen Claude-Design-Export unter `docs/design/`. Ziel ist eine produktionsreife Astro-Website, die das Design 1:1 übernimmt. Dazu kommen dezente GSAP-Animationen und ein virtueller 360°-Showroom (Photo Sphere Viewer + Markers Plugin) für eine Küche. Die Umsetzung erfolgt in kleinen, atomaren Commits auf `feature/initial-website`.
+
+**Entscheidungen der Nutzerin:**
+- Der Rundgang behält den Küchen-Umschalter. Sage ist aktiv, Ivory und Oak sind deaktiviert und zeigen „folgt bald“.
+- Die Schriften werden selbst gehostet (DSGVO).
+- Das Hosting ist noch offen. Vorerst gibt es nur CI ohne Deployment.
+
+**Verbindliche Anpassungen nach dem Review (Runde 2):**
+1. GitHub Actions wird schon in Phase A eingerichtet, direkt nach Astro und ESLint. Die Playwright-Tests kommen später in die Pipeline.
+2. Dieselbe Node-Version lokal und in CI: **Node 24 (LTS)**, lokal installiert ist 24.18.0. Sie steht in `.nvmrc` (`24`) und in `package.json` unter `"engines": { "node": ">=24 <25" }`. Die CI liest `node-version-file: .nvmrc`.
+3. `docs/design/**` wird von ESLint (`ignores`), Prettier (`.prettierignore`), TypeScript (`tsconfig` `exclude`) und Astro nicht geprüft und nicht verändert.
+4. GSAP bleibt minimalistisch. **Parallaxe wird zunächst nicht umgesetzt** und erst nach einem visuellen Review optional ergänzt.
+5. Photo Sphere Viewer muss mit dem Back-Forward-Cache funktionieren: Bei `pagehide` wird der Viewer zerstört, bei `pageshow` mit `event.persisted` neu initialisiert (idempotente `init()`/`destroy()`). Ein Playwright-Test prüft Hin- und Rücknavigation.
+6. Das KI-generierte Panorama wird **im echten Viewer** geprüft: Naht bei yaw ±180°, Zenit und Nadir, gerade Linien, Verzerrungen. Die Befunde werden mit Screenshots dokumentiert. Fehler werden gemeldet und nicht kaschiert.
+7. **Kein JSON-LD mit erfundenen Unternehmensdaten.** Sitemap und Canonical-URLs werden erst aktiv, wenn die echte Domain feststeht (gesteuert über `site` in `astro.config.mjs`; ohne `site` keine Sitemap und keine Canonicals).
+8. Der Design-Export bleibt vollständig unverändert. Assets werden nur **kopiert**, nie verschoben, umbenannt oder bearbeitet.
+9. Weiterhin gilt: atomare Conventional Commits nach jedem logischen Schritt.
+10. Jede Phase wird auf `feature/initial-website` gepusht. Kein Merge nach `main`.
+11. Es werden nur tatsächlich ausgeführte Prüfungen mit ihren echten Ergebnissen berichtet.
+12. Dieser Plan kommt in einem eigenen Commit nach `docs/implementation-plan.md`.
+
+**Umfang dieser Freigabe: nur Phase A.** Danach folgen ein Stopp, ein Bericht (Commit-Hashes, installierte Abhängigkeiten, Testergebnisse, Push-Status) und das Warten auf die Freigabe für Phase B.
+
+---
+
+## 1. Repository-Analyse (Ist-Zustand)
+
+| Punkt | Befund |
+|---|---|
+| Branch | `feature/initial-website`, synchron mit `origin/feature/initial-website`, Working Tree sauber |
+| Commits | `c2bed41` chore: initialize repository…, `4ce935a` chore(design): import original Claude Design… |
+| Remote | `origin` → `https://github.com/sonja-sander/miau-werk.git` (main + Feature-Branch vorhanden) |
+| Design-Export | vollständig committet (`git ls-files docs`): 23 `.dc.html`, README, canvas.json, tokens.json, 25 Assets, `_runtime/` |
+| `public/images`, `public/panoramas` | lokal vorhanden, aber leer (Git versioniert keine leeren Ordner) |
+| Tooling | Node v24.18.0, npm 11.16.0 – keine `package.json`, keine Scripts, kein CI |
+| `.gitignore` | deckt node_modules, dist, .astro, .env, Playwright-Reports ab ✔ |
+
+**Fehlende Voraussetzungen:** Astro-Projekt, Abhängigkeiten, die npm-Scripts `check`, `lint`, `build` und `test`, ESLint-Konfiguration, Playwright-Setup, CI-Workflow, `docs/implementation-plan.md`, selbst gehostete Schriftdateien und optimierte Bilder.
+
+## 2. Design-Analyse
+
+### Seiten (canvas.json)
+| Design-Datei | Route | Höhe Desktop |
+|---|---|---|
+| Main | `/` | 7748 |
+| Kuechenausstellung | `/kuechenausstellung` | 5609 |
+| Rundgang (interaktiv) | `/rundgang` | 900 (Vollbild) |
+| Marken | `/marken` | 4477 |
+| UeberUns | `/ueber-uns` | 3841 |
+| Termin | `/termin` | 3025 |
+| Impressum / Datenschutz | `/impressum`, `/datenschutz` | 2221 / 2479 |
+
+**Wichtig:** Die Dateien `*Tablet.dc.html` und `*Mobil.dc.html` (sowie `Mobile.dc.html`) sind nur Hüllen. Sie binden die Desktop-Komponente per `<dc-import>` in 834 bzw. 390 px Breite ein. **Das responsive Verhalten steckt vollständig in den Media Queries der Desktop-Dateien** und ist damit die Referenz. Für den Rundgang gibt es keine Tablet-Variante.
+
+### Design-System (tokens.json + Inline-CSS)
+- **Farben:** paper `#fafaf8`, ink `#171717`, forest `#314e44`, sage `#8c9b85`, sand `#efece2`, champagne `#d7c89d`, brass `#b79b56`, umber `#302e25`, on-dark `#fff`, footer-line `#4a4a44`, photo-scrim `rgba(23,23,23,.38)`, dazu das Overlay `.ov2` mit `.5`. Kontrastregeln stehen in tokens.json (brass und champagne sind nur Dekoration).
+- **Typografie:** Raleway 300/400/500 für Display und UI, Open Sans 400/600 für Fließtext. Die Größen sind fluid, z. B. `--fs-h1: clamp(42px, 2.9vw + 30px, 72px)`, `--fs-hero`, `--fs-h2xl`, `--fs-h2`, `--fs-h2s`, `--fs-h3`. Eyebrow 12px/.14em in Versalien, Button 13px/.14em, Logo 22px/.32em.
+- **Abstände:** `--gutter clamp(20px,4.5vw,56px)`, `--sec-default/-spacious/-compact`, `--head-gap`, `--box-pad`, `--overlap`, Container 1240px, Header 88px.
+- **Form:** Keine Rundungen außer Kreisen, Hairlines von 1px, brass-Linie 100×4.
+- **Breakpoints:** 1199 (lg), 1099 (Steps 2×2), 1023 (Burger-Menü, gestapelte Editorial-Layouts mit −60px Pull-up), 767 (eine Spalte).
+
+### Wiederkehrende Komponenten
+Header (Logo, Nav mit `aria-current`, CTA, CSS-Checkbox-Burger + Mobile-Menü mit zusätzlichem Eintrag „360°-Rundgang“), Footer (forest, 4 Spalten), Button-Varianten (`btn`, `solid`, `light`), Textlink `lnk` (mit `lnk-soon`), Eyebrow `lbl`, Page-Hero `phero` mit Overlay, Editorial-Überlappung (`edi`, `mk`, `mat`), Kollektionskarten (`cards/card`), Kollektionszeilen (`col`, `col.rev`), Spec-Liste `dl`, Steps/Values-Raster, Reviews (`rv.big`, `rv.sm`), Bild-CTA (`fin`, `ctaimg`), Markenkarten (`br`, `foc`-Chips, `grp`-Header), Team (`pp`), Formular (`f`, `fx`), FAQ (`details`), Legal-Layout, Notice-Bar (`note`).
+
+### Asset-Inventar (25 Dateien, Inhalt-Hash-Namen)
+| Asset | Maße | Verwendung |
+|---|---|---|
+| `06bce5eb….jpg` | **4096×2048 (2:1), 1.1 MB** | **Equirektangulares Sage-Panorama** → Showroom (visuell geprüft: echte 360°-Projektion) |
+| `d066315f….jpg` | 2576×1438 | Startseiten-Hero |
+| `a71eea0c….jpg` | 1739×904 | Sage (Karten, Hero der Ausstellung) |
+| `f5a55dda….png` | 1200×896, 1.4 MB | Ivory / „luna“ |
+| `4605ecaf….jpg` | 1190×1322 | Oak (oakc, oakr, ctak) |
+| `9e5612f8….jpg` | 1671×941 | Marken-Teaser, Siamens |
+| `c9d0d30a….jpg` = `fe37506e….jpg` | 1083×1452 | **identische Duplikate** (intro, mat, ctam) → nur eine Datei übernehmen |
+| `60a14ed3….jpg`, `d4771045….jpg` | – | Review 2, Abschluss-CTA |
+| `f0de93fa….jpg`, `8e50f2e3….jpg`, `699fc839….png` | – | Miaubilia, Häckater, Mielze |
+| `be346225….jpg`, `061d446e…`, `07eb9604…`, `bfc063ca….jpg`, `7382405b….jpg` | – | Über-uns-Hero, Team (450×600, klein), CTA |
+| `201c623a….jpg`, `bc35583b….jpg` | – | Termin-Hero, Studio-Fassade |
+| `a14cde80….png` | 896×1200 | nur Oak-Hintergrund im Rundgang-Prototyp → entfällt (kein Panorama) |
+| `e88c9db0…`, `9a4dc346…`, `fea07781…`, `ea459897….png` | je ~1.4 MB | **nirgends verwendet** → nicht übernehmen |
+
+---
+
+## 3. Identifizierte Probleme, fehlende Assets & Annahmen
+
+1. **Showroom:** Es gibt nur ein Panorama (Sage). Ivory und Oak bekommen im Umschalter „folgt bald“ (entschieden).
+2. **Hotspot-Positionen** sind im Design als Bildschirm-Prozent angegeben. Sie werden in sphärische Koordinaten (yaw/pitch) umgerechnet, mit folgenden Startwerten aus dem Panorama: Kochinsel · Marmor ≈ yaw −49°, pitch −32°; Fronten · Lack salbeigrün ≈ −110°, −18°; Pendelleuchten · Messing ≈ −53°, +18°. Optional kommt ein vierter Hotspot dazu (Esstisch Eiche ≈ +70°, −27°). Die Werte werden im Browser nachjustiert.
+3. **Material-Detailtexte für Hotspots fehlen** im Design. Sie werden aus den Spec-Listen der Küchenausstellung abgeleitet (Fronten: Lack salbeigrün, matt · Arbeitsplatte: Marmor · Akzente: Messing). Die Texte sollte die Nutzerin prüfen.
+4. **Zoom-Bedienelemente fehlen** im Design, dort steht nur „Scrollen zum Zoomen“. Gefordert sind Zoom und Reset. Daher kommen +/−-Buttons im Stil von `.reset` hinzu (eigene Gestaltung im Design-System).
+5. Das Rundgang-Design enthält noch Texte zu einem „World-Labs-Viewer“, und die Datenschutzseite nennt einen „Anbieter des 3D-Viewers“. Beides wird auf den selbst gehosteten Photo Sphere Viewer angepasst (ohne externen Anbieter).
+6. **Inkonsistenzen im Design:** Der Rundgang-Footer ist ink, alle anderen forest (wird nicht gerendert, irrelevant). In `Main.dc.html` gibt es tote CSS-Klassen (`.tour`, `.tz`, `.band` …), die nicht übernommen werden. Die Desktop-Navigation enthält keinen Eintrag „360°-Rundgang“, die mobile schon. Das Design wird so übernommen.
+7. **Rechtstexte** (Impressum/Datenschutz) sind Platzhalter in eckigen Klammern. Sie werden 1:1 übernommen und als „nicht produktionsreif“ dokumentiert.
+8. **Terminformular** ist im Design bewusst deaktiviert (Portfolio-Demo mit Hinweis). Es wird ebenso deaktiviert umgesetzt, ohne Backend (YAGNI).
+9. **Bildgewichte:** PNGs mit ~1.4 MB werden über `astro:assets` (`<Picture>`, AVIF/WebP, `srcset`) optimiert. Das Design arbeitet mit `background-image` und individuellen `background-position`/`background-size`-Werten; diese werden als `object-fit: cover` + `object-position` auf `<img>` nachgebaut. Sonderfälle wie `background-size: auto 150%/200%/220%` werden als Crop über `object-position` + `scale` angenähert und visuell verglichen.
+10. **Panorama-Größe:** 4096 px Breite gilt als sicheres Maximum für WebGL-Texturen auf Mobilgeräten. Die Datei bleibt JPEG und wird nicht von astro:assets umgewandelt (sie liegt in `public/panoramas/`); ggf. wird die Qualität verlustarm reduziert.
+11. **API-Annahme:** Photo Sphere Viewer v5 (`@photo-sphere-viewer/core`, `@photo-sphere-viewer/markers-plugin`, Peer-Dependency `three`). Konkret genutzt werden `Viewer`, `navbar: false`, `defaultYaw/defaultPitch/defaultZoomLvl`, `animate()`, `zoomIn()/zoomOut()`, `destroy()`, die Events `ready`/`panorama-error` und das MarkersPlugin-Event `select-marker`. **Alle Signaturen werden vor Schritt 20 in der offiziellen Doku geprüft**, ebenso die Astro-Hauptversion (Fonts-API vs. `@fontsource`) und GSAP-Lizenz/Import (`gsap/ScrollTrigger`).
+12. Sitemap und Canonical brauchen die echte Domain. Bis zur Hosting-Entscheidung bleibt `site` ungesetzt; beides ist dann inaktiv, und es gibt keine Platzhalter-URL im Output.
+13. Das Panorama ist KI-generiert. Ein Verhältnis von 2:1 garantiert keine korrekte Projektion. Die Prüfung im Viewer erfolgt in Schritt 21.
+
+---
+
+## 4. Architektur
+
+### Routing (statisch, `output: 'static'`)
+`src/pages/index.astro`, `kuechenausstellung.astro`, `rundgang.astro`, `marken.astro`, `ueber-uns.astro`, `termin.astro`, `impressum.astro`, `datenschutz.astro`, `404.astro`.
+
+### Projektstruktur
+```
+src/
+  assets/images/            # optimierbare Fotos (umbenannt: hero-sage.jpg, collection-ivory.png …)
+  components/
+    layout/                 # Header.astro, Footer.astro, MobileMenu (im Header), SkipLink
+    ui/                     # Button.astro, TextLink.astro, Eyebrow.astro, Rule.astro, SpecList.astro, Photo.astro
+    sections/               # PageHero, EditorialOverlap, CollectionCards, CollectionRow, Steps,
+                            # Reviews, ImageCta, BrandCard, TeamMember, Faq, LegalLayout …
+    showroom/               # ShowroomViewer.astro (Markup + Controls), ShowroomFallback
+  data/
+    site.ts                 # Name, Kontakt, Navigation, Footer-Spalten, site-URL
+    collections.ts          # Sage/Ivory/Oak (Texte, Specs, Bilder)
+    brands.ts, team.ts, steps.ts, reviews.ts, faq.ts
+    showroom.ts             # Panorama-Konfiguration + Hotspots (yaw/pitch, Label, Material)
+  layouts/BaseLayout.astro  # <head>, SEO, Fonts, Header/Footer-Slot
+  scripts/
+    motion.ts               # GSAP-Setup, Reduced Motion, Lifecycle
+    showroom.ts             # PSV-Initialisierung, Controls, Cleanup
+  styles/
+    tokens.css              # Custom Properties aus tokens.json + fluide Werte
+    fonts.css, base.css     # Reset, Typo, Fokus-Stile
+    utilities.css           # .wrap, .sec, .lbl, .btn … (globale Bausteine)
+public/
+  fonts/                    # Raleway 300/400/500, Open Sans 400/600 (woff2, latin)
+  panoramas/sage-kitchen.jpg
+  favicon.svg, robots.txt
+tests/e2e/                  # Playwright-Specs
+docs/implementation-plan.md
+.github/workflows/ci.yml
+```
+Komponentenspezifisches CSS kommt als scoped `<style>` in die jeweilige `.astro`-Datei. Global bleiben nur Tokens, Basis-Styles und die wirklich geteilten Bausteine.
+
+---
+
+## 5. Umsetzungsstrategien (Kurzfassung)
+
+**Design-System:** `tokens.css` übernimmt die Namen aus tokens.json 1:1 (`--paper`, `--forest`, `--space-*`, `--gutter` …) und ergänzt die fluiden Werte aus dem Main-CSS (`--fs-*`, `--sec-*`, `--box-pad`, `--overlap`). Breakpoints werden als feste Media Queries 1199/1099/1023/767 geschrieben (Custom Properties funktionieren in Media Queries nicht). Die Hex-Werte im Design-CSS werden konsequent durch Tokens ersetzt.
+
+**Responsive:** Mobile-first neu geschrieben, mit identischem Ergebnis bei 390/834/1440. Die gestapelten Overlaps unter 1024 (Bild randlos per `calc(-1 * var(--gutter))`, Box mit −60px) sowie die Varianten 768–1023 (2er/3er-Raster) werden aus den Desktop-Dateien übernommen. Das Burger-Menü wird als `<button aria-expanded aria-controls>` umgesetzt statt als Checkbox-Hack (bessere Barrierefreiheit), inklusive Escape-Taste, Fokus-Rückgabe und Schließen bei Resize über 1023. Ohne JavaScript bleibt die Navigation per Footer erreichbar.
+
+**GSAP:** Es wird nur auf Seiten mit Animationen geladen (Modul-Import über ein `<script>` in den Sektionen bzw. im Layout).
+- Hero: Die Inhalte des Panels (Eyebrow, H1, Text, Buttons) blenden gestaffelt ein (opacity + y 16–24px, ca. 0.8s, `power2.out`).
+- Scroll: `[data-reveal]`-Elemente (Section-Header, Karten, Steps, Overlap-Boxen) per `ScrollTrigger.batch` mit `once: true`.
+- Parallaxe: zunächst keine. Sie wird nur optional nach einem visuellen Review ergänzt (Schritt 27).
+- `prefers-reduced-motion: reduce` deaktiviert alles über `matchMedia`, die Inhalte sind sofort sichtbar. Ohne JavaScript ist der Zustand ebenfalls sichtbar: Die Ausgangszustände setzt erst JS über eine Klasse `html.js-motion`.
+- Lifecycle: Ein `gsap.context()`/`matchMedia` pro Seite, `revert()` bei `astro:before-swap`, falls später View Transitions eingeführt werden. Vorerst gibt es keine View Transitions (YAGNI).
+
+**Virtueller Showroom (`/rundgang`):**
+- Das Layout entspricht dem Design: Vollbild `100svh`, Verlaufsschatten, Top-Bar (Logo, „Zurück zur Ausstellung“, aktuelle Kollektion, CTA), Bottom-Bar (Reset + Zoom, Hinweistext, Kollektions-Umschalter, Übersichtskarte nur auf Desktop). Das ist die einzige Seite ohne regulären Header und Footer.
+- `src/data/showroom.ts` enthält typisierte Daten: `panorama` (src, Name, Start-Yaw/Pitch/Zoom), `hotspots[]` (`id`, `yaw`, `pitch`, `label`, `material`, `description`) und `collections[]` (Sage aktiv, Ivory/Oak `available: false`).
+- `src/scripts/showroom.ts` übernimmt die Rendering-Logik. Die PSV-Module werden per dynamischem `import()` erst geladen, wenn der Viewer-Container sichtbar ist (die Seite ist ohnehin der Viewer). Dazu kommen `navbar: false` und eigene Buttons: Reset → `animate()` auf die Startansicht, Zoom → `zoomIn()/zoomOut()`.
+- Marker sind HTML-Elemente im Design-Stil (Kreis mit Punkt, Label ab 820px). Ein Klick oder Enter öffnet ein Material-Panel (sand/paper, Titel + Spec + Schließen), das als Dialog mit Fokusverwaltung gebaut ist. Auf Mobilgeräten werden die Labels ausgeblendet, wie im Design.
+- Tastatur: Pfeiltasten und +/− über die PSV-Tastaturunterstützung (in der Doku prüfen), Tab erreicht alle Steuerelemente. Touch: Drag und Pinch kommen nativ von PSV.
+- Zustände: Ein Ladeindikator wird angezeigt, bis `ready` feuert. Fehler-Overlay bei `panorama-error` oder fehlendem WebGL, mit Text und Link zurück. Unter `prefers-reduced-motion` laufen Kamera-Animationen sofort statt animiert.
+- Cleanup: `viewer.destroy()` bei `pagehide`/`astro:before-swap`, Listener werden entfernt.
+- Bis das Bild geladen ist, dient eine statische Vorschau des Panoramas als Hintergrund (wie im Design `i-pano`).
+
+**Barrierefreiheit:** Skip-Link, Landmarks, `aria-current`, sichtbare Fokus-Stile (2px forest, weiß auf dunkel), Touch-Ziele ≥ 44px, echte `<img alt>` mit den Alt-Texten aus dem Design, `details/summary` für die FAQ, Formular-Labels und das deaktivierte Formular mit `aria-describedby` (wie im Design), Kontraste gemäß Token-Regeln. Geprüft wird mit axe in Playwright.
+
+**SEO:** Titel und Beschreibung je Seite (Titel aus dem Design), `lang="de"`, Open Graph, `robots.txt`, eigene 404-Seite. Canonical und `@astrojs/sitemap` werden erst aktiv, wenn `site` mit der echten Domain gesetzt ist. Es gibt kein JSON-LD mit erfundenen Unternehmensdaten.
+
+**Performance:** Statischer Output, selbst gehostete woff2-Schriften mit `font-display: swap` und Preload für Raleway 300 und Open Sans 400. `astro:assets` mit responsiven Größen, Lazy Loading unterhalb des Hero-Bereichs, `fetchpriority="high"` für das Hero-Bild. PSV/three werden nur auf `/rundgang` geladen, GSAP gebündelt und nur auf animierten Seiten. Ziel: Lighthouse Performance ≥ 90 mobil auf allen Seiten außer `/rundgang`.
+
+**Tests (Playwright):** Smoke-Tests aller Routen (Status, H1, Titel), Navigation mit Burger-Menü in 390px, Kontrolle von Fokus und Escape, Reduced Motion (Inhalte sichtbar), Showroom (Canvas erscheint, Hotspot öffnet das Panel, Reset/Zoom-Buttons sind bedienbar, „folgt bald“-Buttons sind deaktiviert, Fehlerzustand bei blockiertem Panorama über `page.route`), axe-Checks pro Seite. Projekte: Chromium Desktop 1440 und Mobile 390 (WebGL über SwiftShader in CI).
+
+**CI:** `.github/workflows/ci.yml` (ab Schritt A4) läuft bei Push und PR mit der Node-Version aus `.nvmrc` (24): `npm ci` → `check` → `lint` → `format:check` → `build`. Ab Schritt 18 kommen `npx playwright install --with-deps chromium` → `npm run test` dazu, und bei Fehlschlag wird der Playwright-Report als Artefakt hochgeladen.
+
+**Abhängigkeiten (minimal):** astro, typescript, @astrojs/check, @astrojs/sitemap, gsap, @photo-sphere-viewer/core, @photo-sphere-viewer/markers-plugin, three, @playwright/test, @axe-core/playwright, eslint, typescript-eslint, eslint-plugin-astro, prettier + prettier-plugin-astro. Für die Schriften kommt @fontsource/raleway + @fontsource/open-sans dazu, falls die Astro-Fonts-API nicht stabil ist (oder manuell abgelegte woff2-Dateien, siehe Schritt 3).
+
+---
+
+## 6. Entwicklungsschritte (je ein atomarer Commit)
+
+Validierung nach jedem Schritt, sobald verfügbar: `npm run check && npm run lint && npm run build` (+ `npm run test` ab Schritt 18). Vor jedem Commit: `git status`, `git diff`, gezieltes `git add`, `git diff --staged`. Gepusht wird nach jeder abgeschlossenen Phase (A–E).
+
+### Phase A – Fundament (einzige freigegebene Phase)
+| # | Ziel / Umfang | Erwartete Dateien | Akzeptanzkriterien | Validierung | Commit |
+|---|---|---|---|---|---|
+| A1 | Aktualisierten Plan im Repo ablegen | `docs/implementation-plan.md` | Phasen, Kriterien, Entscheidungen, Review-Anpassungen, Status-Checkliste | `git diff --staged` | `docs: add implementation plan` |
+| A2 | Astro-Projekt (aktuelle stabile Version, vorher in der Doku geprüft) mit `strictest`-TS, Node 24 festgelegt; ohne `site` (Domain offen); Platzhalter-Startseite | `package.json` (Scripts `dev`, `build`, `preview`, `check`, `engines`), `package-lock.json`, `.nvmrc`, `astro.config.mjs`, `tsconfig.json` (exclude `docs/design`), `src/pages/index.astro` | `npm run check` und `npm run build` grün; `docs/design` unverändert | `npm run check`, `npm run build` | `chore: initialize Astro project with strict TypeScript` |
+| A3 | ESLint (flat config: typescript-eslint, eslint-plugin-astro) + Prettier (prettier-plugin-astro); Scripts `lint`, `format`, `format:check` | `eslint.config.js`, `.prettierrc.json`, `.prettierignore` | `docs/design/**`, `dist`, `.astro` ignoriert; `lint` und `format:check` grün; `git status` zeigt keine Änderungen in `docs/design` | `npm run lint`, `npm run format:check` | `chore: configure ESLint and Prettier` |
+| A4 | GitHub-Actions-CI: Push/PR → `npm ci`, `check`, `lint`, `format:check`, `build` (Node aus `.nvmrc`, npm-Cache) | `.github/workflows/ci.yml` | Lauf auf GitHub nach dem Push grün (Ergebnis per `gh run list/view` geprüft, falls `gh` verfügbar) | lokal dieselben Befehle | `ci: add GitHub Actions validation workflow` |
+| A5 | Design-Tokens, Basis-Styles, selbst gehostete Schriften (Raleway 300/400/500, Open Sans 400/600, woff2 latin; Weg: Astro-Fonts-API, falls stabil, sonst `@fontsource`) | `src/styles/{tokens,fonts,base}.css`, ggf. `public/fonts/*` | Alle Tokens aus tokens.json als Custom Properties + fluide Werte; Platzhalter-Seite nutzt sie; keine Anfrage an Google im Build-Output | `check`, `lint`, `format:check`, `build`, grep auf `fonts.googleapis` in `dist` | `feat(design-system): define design tokens and self-hosted fonts` |
+| A6 | Bilder **kopieren** (nicht verschieben), semantisch benennen, Duplikat und ungenutzte PNGs weglassen; Panorama nach `public/panoramas/sage-kitchen.jpg` | `src/assets/images/*`, `public/panoramas/sage-kitchen.jpg`, Zuordnungstabelle im Plan | 19 Bilder + 1 Panorama; Hash-Vergleich zeigt identische Kopien; `docs/design` unverändert | `build`, `git status docs/design` | `chore(assets): add kitchen photography and panorama` |
+
+**Abschluss Phase A:** `git push origin feature/initial-website`, CI-Status prüfen und den Bericht liefern: Commits und Hashes, installierte Abhängigkeiten mit Versionen aus `package.json`, wörtliche Ergebnisse aller ausgeführten Prüfungen, Push- und CI-Status sowie Einschränkungen. **Dann stoppen.**
+
+### Phase B – Layout & Komponenten
+| # | Ziel / Umfang | Dateien | Akzeptanz | Commit |
+|---|---|---|---|---|
+| 6 | BaseLayout mit SEO-Head, Skip-Link | `src/layouts/BaseLayout.astro`, `src/components/layout/Seo.astro`, `src/data/site.ts` | Titel/Beschreibung/Canonical/OG pro Seite setzbar | `feat(layout): implement base layout with SEO metadata` |
+| 7 | Header + responsive Navigation (Burger als zugänglicher Button) | `Header.astro`, `src/scripts/navigation.ts` | 1440: Nav + CTA; ≤1023: Burger, aria-expanded, Escape, Fokus | `feat(navigation): implement responsive header navigation` |
+| 8 | Footer | `Footer.astro` | Entspricht Design auf 1440/834/390 (4/2/1 Spalten) | `feat(layout): implement site footer` |
+| 9 | UI-Grundbausteine | `ui/Button, TextLink, Eyebrow, Photo, SpecList` | `Photo` kapselt `<Picture>` + object-position | `feat(ui): add shared UI primitives` |
+
+### Phase C – Seiten
+| # | Ziel | Dateien | Akzeptanz | Commit |
+|---|---|---|---|---|
+| 10 | Startseite: Hero + Philosophie-Overlap | `index.astro`, `sections/HomeHero`, `EditorialOverlap` | Vergleich mit Main.dc.html in 3 Breiten | `feat(home): implement hero and philosophy section` |
+| 11 | Startseite: Kollektionen, Marken-Teaser, Steps | `CollectionCards`, `BrandTeaser`, `Steps`, `data/collections.ts`, `steps.ts` | dto. | `feat(home): implement collections, brands and process sections` |
+| 12 | Startseite: Reviews + Abschluss-CTA | `Reviews`, `ImageCta`, `data/reviews.ts` | dto. | `feat(home): implement testimonials and closing CTA` |
+| 13 | Küchenausstellung | `kuechenausstellung.astro`, `PageHero`, `CollectionRow`, `MaterialsOverlap` | inkl. „360°-Rundgang folgt bald“ | `feat(showroom-page): implement kitchen exhibition page` |
+| 14 | Marken | `marken.astro`, `BrandCard`, `data/brands.ts` | | `feat(brands): implement brands page` |
+| 15 | Über uns | `ueber-uns.astro`, `TeamMember`, `data/team.ts` | | `feat(about): implement about page` |
+| 16 | Termin (deaktiviertes Formular, FAQ) | `termin.astro`, `AppointmentForm`, `Faq`, `data/faq.ts` | Formular zugänglich, Hinweis verknüpft | `feat(appointment): implement appointment page` |
+| 17 | Impressum, Datenschutz (Viewer-Text angepasst), 404 | `impressum.astro`, `datenschutz.astro`, `404.astro`, `LegalLayout` | | `feat(legal): implement legal pages and 404` |
+
+### Phase D – Motion & Showroom
+| # | Ziel | Dateien | Akzeptanz | Commit |
+|---|---|---|---|---|
+| 18 | Playwright-Setup + Smoke-Tests + axe; **CI um Playwright erweitern** | `playwright.config.ts`, `tests/e2e/{pages,navigation,a11y}.spec.ts`, `test`-Script, `ci.yml` | `npm run test` lokal und in CI grün | `test: set up Playwright with smoke and accessibility tests` |
+| 19 | GSAP-Animationen, minimal: Hero-Einblendung + Scroll-Reveals, **keine Parallaxe** | `src/scripts/motion.ts`, `data-reveal`-Attribute | Reduced Motion → keine Animation; ohne JS alles sichtbar | `feat(motion): implement GSAP entrance and scroll animations` |
+| 20 | Showroom-Daten + Seitengerüst (statisch, mit Vorschaubild) | `data/showroom.ts`, `rundgang.astro`, `showroom/ShowroomViewer.astro` | Layout = Rundgang.dc.html | `feat(showroom): add panorama configuration and page layout` |
+| 21 | PSV-Integration, Lade-/Fehlerzustand, Cleanup, bfcache (`pagehide` → destroy, `pageshow.persisted` → re-init); **Panorama-Prüfung im Viewer** (Naht ±180°, Zenit/Nadir) mit Screenshots | `scripts/showroom.ts` | Panorama dreht per Maus/Touch/Tastatur; Fehler-Overlay; funktioniert nach Zurück-Navigation; Befund der Panorama-Prüfung dokumentiert | `feat(showroom): integrate Photo Sphere Viewer` |
+| 22 | Eigene Controls: Reset, Zoom, Kollektions-Umschalter (folgt bald), Übersichtskarte | dto. | Reset animiert zur Startansicht | `feat(showroom): implement custom viewer controls` |
+| 23 | Material-Hotspots + Detail-Panel | `scripts/showroom.ts`, Panel-Markup | Hotspots sitzen auf Insel/Fronten/Leuchten; per Tastatur erreichbar | `feat(showroom): implement material hotspots` |
+| 24 | Showroom-Tests | `tests/e2e/showroom.spec.ts` | Interaktion, Fehlerzustand, Zurück-Navigation (bfcache) getestet | `test(showroom): add interaction tests` |
+
+### Phase E – Qualität
+| # | Ziel | Dateien | Commit |
+|---|---|---|---|
+| 25 | SEO-Grundlage: robots.txt, Favicon, OG-Tags; Sitemap/Canonical nur bei gesetztem `site` (bis zur Domain-Entscheidung inaktiv); **kein JSON-LD mit erfundenen Daten** | `astro.config.mjs`, `public/robots.txt`, `public/favicon.svg` | `feat(seo): add robots, favicon and conditional sitemap` |
+| 26 | Performance-Feinschliff (Preloads, Bildgrößen, Panorama-Kompression) | diverse | `perf(images): optimize image delivery and font loading` |
+| 27 | Optional nach visuellem Review: dezente Parallaxe | `motion.ts` | `feat(motion): add subtle parallax to editorial images` |
+| 28 | README + Plan-Abschluss | `README.md`, `docs/implementation-plan.md` | `docs: document project setup and architecture` |
+
+Nach jeder Phase folgt ein Push auf `origin/feature/initial-website` und ein Abschlussbericht (Features, Branch, Commits mit Hashes, Validierungsergebnisse, Push-Status, Einschränkungen, offene Aufgaben). Es gibt keinen Merge nach `main` ohne Freigabe.
+
+---
+
+## 7. Verifikation (End-to-End)
+
+1. Nach jedem Schritt ausführen: `npm run check`, `npm run lint`, `npm run build`, ab Schritt 18 zusätzlich `npm run test`.
+2. Visueller Abgleich: `npm run dev` neben dem Design-Export (`python -m http.server` in `docs/design/`) bei 1440, 834 und 390 px; ergänzend Playwright-Screenshots zum manuellen Vergleich.
+3. Showroom manuell testen: Maus-Drag, Mausrad-Zoom, Touch (DevTools-Emulation), Tastatur (Tab, Pfeile, Enter auf Hotspot, Escape schließt das Panel), Reset, Fehlerzustand (Panorama-URL blockieren), Seitenwechsel ohne Konsolenfehler oder WebGL-Leaks.
+4. Reduced Motion in den DevTools emulieren: keine Animationen, alle Inhalte sichtbar.
+5. Lighthouse lokal auf `npm run preview` (Performance, A11y, SEO).
+6. Die CI auf GitHub muss nach dem Push grün sein.
