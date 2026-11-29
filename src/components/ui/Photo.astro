@@ -114,7 +114,11 @@ const imageSizes = priority ? sizes : `auto, ${sizes}`;
 </div>
 
 <style>
-  .ph {
+  /*
+   * Zero specificity: the parent component's layout rules (position, size, margins)
+   * must always win, independent of the order in the CSS bundle.
+   */
+  :where(.ph) {
     position: relative;
     overflow: hidden;
     container-type: size;
