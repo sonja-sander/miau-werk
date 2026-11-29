@@ -10,6 +10,7 @@
 | C.1 – UI Polish          | abgeschlossen (2026-11-29) |
 | D – Motion & Showroom    | abgeschlossen (2026-11-29) |
 | E – Qualität             | abgeschlossen (2026-11-29) |
+| F – Review & PR          | PR offen, Merge ausstehend |
 
 ### Phase A – Checkliste
 
@@ -309,6 +310,16 @@ SEO 66 ist der beabsichtigte `noindex`-Demo-Modus (`is-crawlable`); mit `SITE_UR
 | `docs/design` unverändert                                                     | `git diff --stat 4ce935a HEAD -- docs/design` leer                                                                                                           |
 
 Bekannte Einschränkungen: Pol-Artefakte des KI-Panoramas (durch den Sichtbereich ausgeblendet); Viewer-Chunk 616 KB roh; einige Fotoquellen zu klein für DPR 3; mobiler Labor-LCP der Startseite 3,0 s; Favicon bei 16 px nur Silhouette; Rechtstexte und Inhalte sind Platzhalter. Voraussetzungen für eine Veröffentlichung: Domain/Hosting, `SITE_URL`, Trailing-Slash-Verhalten, Kompression am Host, echte Rechtstexte, Freigabe der Demo-Inhalte.
+
+### Phase F – Finales Code-Review und Pull Request
+
+Geprüft: alle selbst entwickelten Dateien unter `src/`, `tests/`, `scripts/`, Konfiguration, CI, README und dieser Plan auf Komplexität, Duplikate, ungenutzten Code und Abhängigkeiten, Typsicherheit, APIs, Listener-/Ressourcen-Cleanup, GSAP- und Photo-Sphere-Viewer-Lebenszyklus, Barrierefreiheit, Performance, Sicherheit (keine Zugangsdaten, kein `set:html`/`innerHTML`, Formular ohne `action` und ohne Submit-Button), Debug-Ausgaben (nur bewusste Ausgaben der Generator-Skripte) und interne Links.
+
+| Commit    | Inhalt                                                                         |
+| --------- | ------------------------------------------------------------------------------ |
+| `54b6c0e` | Kontaktdaten der Terminseite aus `src/data/site.ts` statt doppelter Textkopien |
+
+Ergebnis: ausgegebenes Markup aller Seiten unverändert (Kontaktblock, Footer und Ausstellung byte-identisch verglichen). Keine weiteren Korrekturen nötig. Offen: Merge nach `main` nach ausdrücklicher Freigabe (Merge-Commit, kein Squash/Rebase).
 
 ### Asset-Zuordnung (A6)
 
