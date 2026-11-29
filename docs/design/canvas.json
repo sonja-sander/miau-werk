@@ -1,0 +1,221 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 7748,
+      "title": "Startseite Desktop",
+      "expand": "fill"
+    },
+    {
+      "file": "MainTablet.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 834,
+      "h": 7273,
+      "title": "Startseite – Tablet 834"
+    },
+    {
+      "file": "Mobile.dc.html",
+      "x": 2434,
+      "y": 0,
+      "w": 390,
+      "h": 8000,
+      "title": "Startseite Mobil"
+    },
+    {
+      "file": "Kuechenausstellung.dc.html",
+      "x": 2984,
+      "y": 0,
+      "w": 1440,
+      "h": 5609,
+      "title": "Küchenausstellung",
+      "expand": "fill"
+    },
+    {
+      "file": "KuechenausstellungTablet.dc.html",
+      "x": 4504,
+      "y": 0,
+      "w": 834,
+      "h": 5104,
+      "title": "Küchenausstellung – Tablet 834"
+    },
+    {
+      "file": "KuechenausstellungMobil.dc.html",
+      "x": 5418,
+      "y": 0,
+      "w": 390,
+      "h": 6852,
+      "title": "Küchenausstellung – mobil"
+    },
+    {
+      "file": "Rundgang.dc.html",
+      "x": 5968,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "360°-Rundgang",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "RundgangMobil.dc.html",
+      "x": 7488,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "360°-Rundgang – mobil",
+      "is_interactive": true
+    },
+    {
+      "file": "Marken.dc.html",
+      "x": 8038,
+      "y": 0,
+      "w": 1440,
+      "h": 4477,
+      "title": "Marken",
+      "expand": "fill"
+    },
+    {
+      "file": "MarkenTablet.dc.html",
+      "x": 9558,
+      "y": 0,
+      "w": 834,
+      "h": 4255,
+      "title": "Marken – Tablet 834"
+    },
+    {
+      "file": "MarkenMobil.dc.html",
+      "x": 10472,
+      "y": 0,
+      "w": 390,
+      "h": 6479,
+      "title": "Marken – mobil"
+    },
+    {
+      "file": "UeberUns.dc.html",
+      "x": 11022,
+      "y": 0,
+      "w": 1440,
+      "h": 3841,
+      "title": "Über uns",
+      "expand": "fill"
+    },
+    {
+      "file": "UeberUnsTablet.dc.html",
+      "x": 12542,
+      "y": 0,
+      "w": 834,
+      "h": 3710,
+      "title": "Über uns – Tablet 834"
+    },
+    {
+      "file": "UeberUnsMobil.dc.html",
+      "x": 13456,
+      "y": 0,
+      "w": 390,
+      "h": 5732,
+      "title": "Über uns – mobil"
+    },
+    {
+      "file": "Termin.dc.html",
+      "x": 14006,
+      "y": 0,
+      "w": 1440,
+      "h": 3025,
+      "title": "Terminvereinbarung",
+      "expand": "fill"
+    },
+    {
+      "file": "TerminTablet.dc.html",
+      "x": 15526,
+      "y": 0,
+      "w": 834,
+      "h": 3207,
+      "title": "Terminvereinbarung – Tablet 834"
+    },
+    {
+      "file": "TerminMobil.dc.html",
+      "x": 16440,
+      "y": 0,
+      "w": 390,
+      "h": 4352,
+      "title": "Terminvereinbarung – mobil"
+    },
+    {
+      "file": "Impressum.dc.html",
+      "x": 16990,
+      "y": 0,
+      "w": 1440,
+      "h": 2221,
+      "title": "Impressum",
+      "expand": "fill"
+    },
+    {
+      "file": "ImpressumTablet.dc.html",
+      "x": 18510,
+      "y": 0,
+      "w": 834,
+      "h": 2075,
+      "title": "Impressum – Tablet 834"
+    },
+    {
+      "file": "ImpressumMobil.dc.html",
+      "x": 19424,
+      "y": 0,
+      "w": 390,
+      "h": 2572,
+      "title": "Impressum – mobil"
+    },
+    {
+      "file": "Datenschutz.dc.html",
+      "x": 19974,
+      "y": 0,
+      "w": 1440,
+      "h": 2479,
+      "title": "Datenschutz",
+      "expand": "fill"
+    },
+    {
+      "file": "DatenschutzTablet.dc.html",
+      "x": 21494,
+      "y": 0,
+      "w": 834,
+      "h": 2330,
+      "title": "Datenschutz – Tablet 834"
+    },
+    {
+      "file": "DatenschutzMobil.dc.html",
+      "x": 22408,
+      "y": 0,
+      "w": 390,
+      "h": 2954,
+      "title": "Datenschutz – mobil"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "title",
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 2824,
+      "text": "MIAU WERK – Startseite",
+      "kind": "title1"
+    },
+    {
+      "id": "sub",
+      "x": 2984,
+      "y": -300,
+      "w": 240,
+      "maxW": 8000,
+      "text": "Unterseiten",
+      "kind": "title1"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}
