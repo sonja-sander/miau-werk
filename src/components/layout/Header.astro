@@ -1,0 +1,210 @@
+---
+import Button from '../ui/Button.astro';
+import { isCurrentPath, mainNav, mobileNav, primaryCta, site } from '../../data/site';
+
+const path = Astro.url.pathname;
+const current = (href: string) => (isCurrentPath(path, href) ? 'page' : undefined);
+---
+
+<header class="hdr">
+  <a class="logo" href="/" aria-current={current('/')}>
+    {site.name}
+  </a>
+
+  <nav class="nav" aria-label="Hauptnavigation">
+    <ul role="list">
+      {mainNav.map((link) => (
+        <li>
+          <a href={link.href} aria-current={current(link.href)}>
+            {link.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  <Button
+    class="cta"
+    variant="solid"
+    href={primaryCta.href}
+    aria-current={current(primaryCta.href)}
+  >
+    {primaryCta.label}
+  </Button>
+
+  <!-- Native disclosure: opens and closes without JavaScript. -->
+  <details class="menu" data-menu>
+    <summary class="burger">
+      <span class="sr-only">Menü</span>
+      <span class="bar" aria-hidden="true"></span>
+      <span class="bar" aria-hidden="true"></span>
+      <span class="bar" aria-hidden="true"></span>
+    </summary>
+    <nav class="mmenu" aria-label="Mobile Navigation">
+      {mobileNav.map((link) => (
+        <a href={link.href} aria-current={current(link.href)}>
+          {link.label}
+        </a>
+      ))}
+      <Button
+        class="mmenu-cta"
+        variant="solid"
+        href={primaryCta.href}
+        aria-current={current(primaryCta.href)}
+      >
+        {primaryCta.label}
+      </Button>
+    </nav>
+  </details>
+</header>
+
+<script>
+  import { enhanceMobileMenu } from '../../scripts/navigation';
+
+  enhanceMobileMenu();
+</script>
+
+<style>
+  .hdr {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-24);
+    height: var(--header-height);
+    padding: 0 var(--gutter);
+    border-bottom: var(--stroke-hairline) solid var(--sand);
+    background: var(--paper);
+  }
+
+  .logo {
+    padding-block: var(--space-8);
+    font-family: var(--font-display);
+    font-size: var(--fs-logo);
+    font-weight: 500;
+    letter-spacing: var(--ls-logo);
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  .nav ul {
+    display: flex;
+    gap: var(--space-40);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nav a {
+    display: block;
+    padding: 6px 0;
+    border-bottom: var(--stroke-hairline) solid transparent;
+    font-family: var(--font-display);
+    font-size: var(--fs-nav);
+    text-decoration: none;
+  }
+
+  .nav a[aria-current='page'] {
+    border-bottom-color: var(--forest);
+    font-weight: 500;
+  }
+
+  .cta {
+    padding: var(--space-12) 22px;
+  }
+
+  .menu {
+    display: none;
+  }
+
+  @media (max-width: 1023px) {
+    .nav,
+    .cta {
+      display: none;
+    }
+
+    .menu {
+      display: block;
+    }
+
+    .burger {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 6px;
+      width: 44px;
+      height: 44px;
+      margin-right: -10px;
+      padding: 10px;
+      list-style: none;
+      cursor: pointer;
+    }
+
+    .burger::-webkit-details-marker {
+      display: none;
+    }
+
+    .bar {
+      display: block;
+      flex: none;
+      width: 24px;
+      height: 2px;
+      background: var(--ink);
+      transition:
+        transform 0.25s,
+        opacity 0.2s;
+    }
+
+    .menu[open] .bar:nth-of-type(2) {
+      transform: translateY(8px) rotate(45deg);
+    }
+
+    .menu[open] .bar:nth-of-type(3) {
+      opacity: 0;
+    }
+
+    .menu[open] .bar:nth-of-type(4) {
+      transform: translateY(-8px) rotate(-45deg);
+    }
+
+    .burger:focus-visible {
+      outline-offset: 2px;
+    }
+
+    .mmenu {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      padding: var(--space-8) var(--gutter) var(--space-32);
+      border-bottom: var(--stroke-hairline) solid var(--sand);
+      background: var(--paper);
+      box-shadow: 0 24px 40px rgba(23, 23, 23, 0.08);
+    }
+
+    .mmenu a:not(.mmenu-cta) {
+      padding: var(--space-18) 0;
+      border-bottom: var(--stroke-hairline) solid var(--sand);
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 400;
+      text-decoration: none;
+    }
+
+    .mmenu a[aria-current='page']:not(.mmenu-cta) {
+      color: var(--forest);
+    }
+
+    .mmenu-cta {
+      margin-top: var(--space-28);
+      padding: 16px var(--space-20);
+      font-size: var(--fs-eyebrow);
+      text-align: center;
+    }
+  }
+</style>

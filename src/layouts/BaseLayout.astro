@@ -1,5 +1,6 @@
 ---
 import { Font } from 'astro:assets';
+import Header from '../components/layout/Header.astro';
 import Seo from '../components/layout/Seo.astro';
 import { site } from '../data/site';
 import '../styles/tokens.css';
@@ -27,6 +28,7 @@ const { title, description, noindex } = Astro.props;
     <a class="skip-link" href="#main">
       Zum Inhalt springen
     </a>
+    <Header />
     <main id="main" tabindex="-1">
       <slot />
     </main>
