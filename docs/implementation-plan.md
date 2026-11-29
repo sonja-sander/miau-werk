@@ -6,7 +6,7 @@
 | ------------------------ | -------------------------- |
 | A – Fundament            | abgeschlossen (2026-11-29) |
 | B – Layout & Komponenten | abgeschlossen (2026-11-29) |
-| C – Seiten               | offen                      |
+| C – Seiten               | abgeschlossen (2026-11-29) |
 | D – Motion & Showroom    | offen                      |
 | E – Qualität             | offen                      |
 
@@ -80,6 +80,59 @@ Hier werden nur tatsächlich ausgeführte Prüfungen mit ihrem Ergebnis eingetra
 | B       | `git diff --stat 4ce935a HEAD -- docs/design`                                                     | leer → Design-Export unverändert                                                                                                                                                                         |
 
 Noch nicht prüfbar: der aktive Navigationszustand auf Unterseiten (die Seiten folgen in Phase C) und automatisierte axe-Prüfungen (Playwright folgt in Schritt 18).
+
+### Phase C – Checkliste
+
+- [x] C1 Startseite: Hero, `Photo`-Komponente, globale Utilities – `a447c27`
+- [x] C2 Startseite: Philosophie (Komponente `Overlap`) – `32c4e4a`
+- [x] C3 Startseite: Kollektionen, Marken-Teaser, vier Schritte (`NumberedGrid`, Daten) – `ed17605`
+- [x] C4 Startseite: Kundenstimmen (Demo-Hinweis), Abschluss-CTA (`ImageCta`) – `ff0006e`
+- [x] C5 Küchenausstellung (`PageHero`) – `264208d`
+- [x] C6a Korrektur Bildauflösung (`sizes`) – `3681bce`
+- [x] C6 Marken – `cbb9c00`
+- [x] C7 Über uns – `804ab8c`
+- [x] C8 Terminvereinbarung (Demo-Formular, FAQ) – `e1516f7`
+- [x] C9 Impressum, Datenschutz, 404 (`LegalPage`) – `5d1f862`
+
+### Technische Entscheidungen (Phase C)
+
+- **`Photo`-Komponente:** Das Design arbeitet mit `background-image` plus `background-size`/`-position`, teils gezoomt (`auto 110%`, `auto 150%`, `175% auto`, `220%`, `auto 120%`). `Photo` rendert ein `<Picture>` (AVIF/WebP, srcset, Fallback JPG) in einer Box mit `container-type: size` und platziert das `<img>` mit Container-Query-Einheiten exakt wie ein CSS-Hintergrund. Pro Breakpoint (`md` ≤1023, `sm` ≤767) lassen sich Ausschnitt und Zoom ändern. Echte `alt`-Texte (aus den `aria-label` des Designs) ersetzen `role="img"`.
+- **Bildgrößen:** Lazy-Bilder nutzen `sizes="auto, …"`, damit der Browser die tatsächlich gerenderte (beschnittene) Breite wählt. Hero-Bilder (eager) berechnen `sizes` aus Boxhöhe × Seitenverhältnis. Geprüft: Die natürliche Bildbreite entspricht der gerenderten Breite.
+- **Komponenten nur bei Wiederverwendung:** `Overlap` (3×), `ImageCta` (4×), `PageHero` (4×), `NumberedGrid` (2×), `LegalPage` (2×). Formular, FAQ, Kundenstimmen und Karten stehen direkt in ihrer Seite. `TextLink`, `Eyebrow` und `SpecList` wurden nicht als Komponenten gebaut; dafür gibt es globale Klassen (`.lnk`, `.lbl`) bzw. seitenlokales Markup (`.dl` nur auf der Küchenausstellung).
+- **Globale Utilities** (`src/styles/utilities.css`): `.wrap`, `.sec` inkl. der Regel „folgende Section ohne Top-Padding“, `.lbl`, `.lead`, `.h2xl`, `.h2s`, `.lnk`, `.lnk--soon`, `.btns`, `.note`, `.dk`.
+- **Inhalte in `src/data/`:** `collections`, `brands`, `steps` (Schritte + Werte), `reviews`, `team`, `faq`, `site`.
+- **Kaskade des Designs aufgelöst:** Wo sich Regeln im Design-CSS gegenseitig überschreiben, wurden die tatsächlich gerenderten Werte übernommen (z. B. 2 Spalten für Steps bei 768–1023 px, Hero-Padding mobil, `.note`-Abstand 18 px, Listen- und Checkbox-Standardabstände).
+- **Horizontaler Overflow:** `body { overflow-x: clip }`, entsprechend `.pg { overflow: hidden }` im Design.
+- **Demo-Kennzeichnung:** Hinweiszeile unter „Lieblingsplätze unserer Kunden“, Hinweisbox auf Impressum und Datenschutz, Demo-Hinweis im Formular (wie im Design), Footer-Hinweis und „(Platzhalter)“ bei Kontaktdaten (wie im Design).
+- **Datenschutz:** Die Abschnitte zu Schriftarten und 360°-Rundgang beschreiben jetzt die selbst gehostete Umsetzung, beim Formular steht, dass in der Demo nichts übertragen wird. Alle anderen Rechtstexte bleiben Platzhalter.
+- **Ohne JavaScript:** Alle Seiten sind statisches HTML. Mobilmenü und FAQ sind native `<details>`, das Demo-Formular sendet nichts (kein Submit-Button).
+- **Kollektionskarten** verlinken auf `/kuechenausstellung#sage|ivory|oak` statt nur auf die Seite.
+
+### Visuelle Abweichungen (Phase C, bewusst)
+
+| Seite       | Abweichung                               | Grund                                                                           |
+| ----------- | ---------------------------------------- | ------------------------------------------------------------------------------- |
+| Startseite  | Kundenstimmen +24,5 bis +37 px           | Demo-Hinweiszeile unter der Überschrift                                         |
+| Impressum   | +140,8 px (1440) / +196 px (390)         | Platzhalter-Hinweisbox; restliches Layout deckungsgleich                        |
+| Datenschutz | +222 px (1440) / +374 px (390)           | Hinweisbox und längere, angepasste Texte zu Formular, Schriften und 360°-Viewer |
+| alle        | 0,1–4 % Pixelabweichung in Fotobereichen | Neu skalierte AVIF/WebP-Varianten statt Originaldateien                         |
+
+### Validierungsprotokoll Phase C
+
+| Prüfung                                                                  | Ergebnis                                                                                                                                                                                                                                           |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check` vor jedem Commit                                         | 0 errors – **Ausnahme:** Commit `32c4e4a` (C2) enthielt 1 Typfehler (`exactOptionalPropertyTypes` bei `Photo`), weil mein Filter nur „errors“ statt „error“ erfasste. Behoben in `ed17605` (C3), vor dem Push.                                     |
+| `npm run lint`, `npm run format:check`, `npm run build` vor jedem Commit | jeweils fehlerfrei; final 8 Seiten gebaut                                                                                                                                                                                                          |
+| Blockhöhen Design ↔ Seite (1440/834/390)                                 | Startseite, Küchenausstellung, Marken, Über uns, Termin: alle Blöcke Δ 0,0 px (außer der Demo-Zeile). Unterwegs korrigiert: Hero-Unterzeile mobil (line-height), Marken-Fokusliste (Standardabstand 1em), Termin (Hinweisabstand, Checkbox-Ränder) |
+| Pixelvergleich je Abschnitt                                              | Layout deckungsgleich; Restabweichungen aus Bildkompression (siehe Tabelle)                                                                                                                                                                        |
+| Bildauflösung (`naturalWidth` = gerenderte Breite)                       | nach `3681bce` erfüllt, vorher zu kleine Quellen bei beschnittenen Bildern                                                                                                                                                                         |
+| Interne Links (alle Seiten)                                              | alle erreichbar inkl. Anker `#sage/#ivory/#oak` – **außer `/rundgang` (404, folgt in Phase D)**                                                                                                                                                    |
+| Navigationszustand `aria-current`                                        | korrekt auf allen 7 Seiten (Impressum/Datenschutz ohne Hauptnavigationseintrag)                                                                                                                                                                    |
+| Überschriften                                                            | je Seite genau ein `h1`, keine übersprungenen Ebenen                                                                                                                                                                                               |
+| Bilder ohne `alt`                                                        | keine                                                                                                                                                                                                                                              |
+| Horizontaler Overflow (320/390/834/1024/1280/1440, mit und ohne JS)      | auf allen 7 Seiten kein horizontales Scrollen                                                                                                                                                                                                      |
+| Ohne JavaScript                                                          | alle Seiten mit sichtbarem Inhalt; Menü-Verhaltenstest 24/24 auch auf `/marken`                                                                                                                                                                    |
+| `git diff --stat 4ce935a HEAD -- docs/design`                            | leer                                                                                                                                                                                                                                               |
 
 ### Asset-Zuordnung (A6)
 
