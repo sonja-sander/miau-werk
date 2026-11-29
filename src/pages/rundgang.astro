@@ -13,6 +13,7 @@ const active = tourCollections.find((collection) => collection.available) ?? tou
 const viewerConfig = JSON.stringify({
   sources: panorama.sources,
   start: panorama.start,
+  verticalRange: panorama.verticalRange,
   hotspots,
 });
 ---

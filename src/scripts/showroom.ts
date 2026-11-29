@@ -20,6 +20,7 @@ import {
 interface ShowroomConfig {
   sources: PanoramaSources;
   start: ViewAngle & { zoom: number };
+  verticalRange: [number, number];
   hotspots: Hotspot[];
 }
 
@@ -175,6 +176,7 @@ export function initShowroom(): void {
   type Modules = [
     typeof import('@photo-sphere-viewer/core'),
     typeof import('@photo-sphere-viewer/markers-plugin'),
+    typeof import('@photo-sphere-viewer/visible-range-plugin'),
   ];
   let modules: Modules | null = null;
   /** Chosen panorama variant followed by smaller fallbacks. */
@@ -196,6 +198,7 @@ export function initShowroom(): void {
       modules ??= await Promise.all([
         import('@photo-sphere-viewer/core'),
         import('@photo-sphere-viewer/markers-plugin'),
+        import('@photo-sphere-viewer/visible-range-plugin'),
       ]);
       if (run !== generation) return; // destroyed while loading
       createViewer(candidates[0] ?? 'standard');
@@ -215,7 +218,7 @@ export function initShowroom(): void {
 
   function createViewer(variant: PanoramaVariant) {
     if (!modules) return;
-    const [{ Viewer: PhotoSphereViewer }, { MarkersPlugin }] = modules;
+    const [{ Viewer: PhotoSphereViewer }, { MarkersPlugin }, { VisibleRangePlugin }] = modules;
     viewerRoot.dataset['variant'] = variant;
     const markers = config.hotspots.map((spot) => ({
       id: spot.id,
@@ -242,7 +245,13 @@ export function initShowroom(): void {
       defaultZoomLvl: config.start.zoom,
       minFov: 30,
       maxFov: 90,
-      plugins: [MarkersPlugin.withConfig({ markers })],
+      plugins: [
+        MarkersPlugin.withConfig({ markers }),
+        // Keeps the visible area away from the distorted poles; yaw stays unlimited.
+        VisibleRangePlugin.withConfig({
+          verticalRange: [`${config.verticalRange[0]}deg`, `${config.verticalRange[1]}deg`],
+        }),
+      ],
     });
     viewer = instance;
     instance.addEventListener(

@@ -51,6 +51,12 @@ export const panorama = {
   preview: panoramaPreview,
   collection: 'sage',
   start: { yaw: -62, pitch: -10, zoom: 25 },
+  /**
+   * Visible vertical range in degrees (Photo Sphere Viewer VisibleRangePlugin). The AI
+   * generated panorama shows swirl artefacts at the zenith and nadir; the view's top and
+   * bottom edges stay inside this range at every zoom level. Horizontal rotation is free.
+   */
+  verticalRange: [-60, 70],
 } as const;
 
 export const hotspots: Hotspot[] = [

@@ -6,6 +6,8 @@ test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-s
 test.describe.configure({ timeout: 90_000 });
 
 const viewer = (page: Page) => page.locator('#viewer');
+// Camera animations render with SwiftShader in CI; frames with the 7096px texture are slow.
+const cameraExpect = expect.configure({ timeout: 20_000 });
 const ALL_PANORAMAS = '**/panoramas/*.webp';
 const HIGH_RES = '**/panoramas/kueche-photosphere.webp';
 
@@ -77,7 +79,7 @@ test.describe('360° showroom', () => {
       for (let step = 0; step < 10 && (await camera(page)).zoom !== limit; step++) {
         const before = (await camera(page)).zoom;
         await button.click();
-        await expect.poll(async () => (await camera(page)).zoom).not.toBe(before);
+        await cameraExpect.poll(async () => (await camera(page)).zoom).not.toBe(before);
         await page.waitForTimeout(400);
       }
     };
@@ -99,22 +101,38 @@ test.describe('360° showroom', () => {
     await page.mouse.move(box.x + box.width / 2 - 300, box.y + box.height / 2 + 80, { steps: 10 });
     await page.mouse.up();
     await page.getByRole('button', { name: 'Hineinzoomen' }).click();
-    await expect.poll(async () => (await camera(page)).yaw).not.toBe(298);
+    await cameraExpect.poll(async () => (await camera(page)).yaw).not.toBe(298);
     await page.getByRole('button', { name: 'Ansicht zurücksetzen' }).click();
-    await expect.poll(() => camera(page)).toEqual({ yaw: 298, pitch: -10, zoom: 25 });
+    await cameraExpect.poll(() => camera(page)).toEqual({ yaw: 298, pitch: -10, zoom: 25 });
   });
 
   test('keyboard controls rotate and zoom while the viewer has focus', async ({ page }) => {
     await openTour(page);
     await viewer(page).focus();
     await page.keyboard.press('ArrowLeft');
-    await expect.poll(async () => (await camera(page)).yaw).toBe(283);
+    await cameraExpect.poll(async () => (await camera(page)).yaw).toBe(283);
     await page.keyboard.press('ArrowUp');
-    await expect.poll(async () => (await camera(page)).pitch).toBe(0);
+    await cameraExpect.poll(async () => (await camera(page)).pitch).toBe(0);
     await page.keyboard.press('+');
-    await expect.poll(async () => (await camera(page)).zoom).toBe(40);
+    await cameraExpect.poll(async () => (await camera(page)).zoom).toBe(40);
     await page.keyboard.press('Home');
-    await expect.poll(() => camera(page)).toEqual({ yaw: 298, pitch: -10, zoom: 25 });
+    await cameraExpect.poll(() => camera(page)).toEqual({ yaw: 298, pitch: -10, zoom: 25 });
+  });
+
+  test('limits the vertical view to avoid the distorted poles, keeps 360° rotation', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openTour(page);
+    await viewer(page).focus();
+    for (let i = 0; i < 12; i++) await page.keyboard.press('ArrowUp');
+    // Visible range −60°…70°; at the start zoom (vertical FOV 75°) the centre stops at 32.5°.
+    expect((await camera(page)).pitch).toBe(32.5);
+    for (let i = 0; i < 24; i++) await page.keyboard.press('ArrowDown');
+    expect((await camera(page)).pitch).toBe(-22.5);
+    await page.keyboard.press('Home');
+    for (let i = 0; i < 24; i++) await page.keyboard.press('ArrowRight');
+    expect((await camera(page)).yaw).toBe(298);
   });
 
   test('hotspots stay anchored to the panorama while the camera moves', async ({ page }) => {
@@ -125,11 +143,11 @@ test.describe('360° showroom', () => {
     const start = await island.boundingBox();
     await viewer(page).focus();
     await page.keyboard.press('ArrowRight');
-    await expect
+    await cameraExpect
       .poll(async () => (await island.boundingBox())?.x ?? 0)
       .toBeLessThan((start?.x ?? 0) - 100);
     await page.keyboard.press('Home');
-    await expect
+    await cameraExpect
       .poll(async () => Math.abs(((await island.boundingBox())?.x ?? 0) - (start?.x ?? 0)))
       .toBeLessThan(2);
   });
