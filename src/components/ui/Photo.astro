@@ -93,6 +93,11 @@ const style = {
 
 const widths = [480, 768, 1080, 1440, 1920, 2560].filter((width) => width < src.width);
 widths.push(src.width);
+
+// Cropped and zoomed images render wider than their box. Lazy images let the browser use
+// the real rendered width (`sizes="auto"`); `sizes` is the fallback for browsers without it.
+// Eager images cannot use `auto`, so their callers pass the rendered width explicitly.
+const imageSizes = priority ? sizes : `auto, ${sizes}`;
 ---
 
 <div class:list={['ph', className]} {...rest}>
@@ -101,7 +106,7 @@ widths.push(src.width);
     alt={alt}
     style={style}
     widths={widths}
-    sizes={sizes}
+    sizes={imageSizes}
     formats={['avif', 'webp']}
     fallbackFormat="jpg"
     priority={priority}

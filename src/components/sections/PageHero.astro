@@ -17,6 +17,10 @@ interface Props {
 }
 
 const { image, alt, label, position, sm } = Astro.props;
+
+// The cover-cropped photo is as wide as the viewport or as the box height × aspect ratio.
+const ratio = image.width / image.height;
+const sizes = `(max-width: 1023px) max(100vw, ${Math.ceil(480 * ratio)}px), max(100vw, ${Math.ceil(560 * ratio)}px)`;
 ---
 
 <section class="phero" aria-labelledby="page-title">
@@ -26,7 +30,7 @@ const { image, alt, label, position, sm } = Astro.props;
     alt={alt}
     position={position}
     sm={sm}
-    sizes="100vw"
+    sizes={sizes}
     priority
   />
   <div class="in dk">
