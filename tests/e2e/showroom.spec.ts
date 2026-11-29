@@ -78,6 +78,10 @@ test.describe('360° showroom', () => {
   });
 
   test('zoom buttons change the zoom level and stop at the limits', async ({ page }) => {
+    // Button logic only: instant zoom steps. Animated camera moves are covered by the
+    // keyboard and reset tests; seven animated steps with the 7096px texture under
+    // SwiftShader exceeded the test timeout on the CI runner.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await openTour(page);
     const zoomIn = page.getByRole('button', { name: 'Hineinzoomen' });
     const zoomOut = page.getByRole('button', { name: 'Herauszoomen' });
