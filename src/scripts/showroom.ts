@@ -45,8 +45,23 @@ export function initShowroom(): void {
   let viewer: Viewer | null = null;
   let generation = 0;
 
+  const resetButton = tour.querySelector<HTMLButtonElement>('[data-action="reset"]');
+  const zoomInButton = tour.querySelector<HTMLButtonElement>('[data-action="zoom-in"]');
+  const zoomOutButton = tour.querySelector<HTMLButtonElement>('[data-action="zoom-out"]');
+
+  /** Controls work only with a ready viewer; zoom buttons stop at the limits. */
+  function updateControls() {
+    const ready = viewerRoot.dataset['state'] === 'ready' && viewer !== null;
+    const zoom = ready && viewer ? viewer.getZoomLevel() : 0;
+    if (resetButton) resetButton.disabled = !ready;
+    // Animated zooms end a fraction short of the limits (e.g. 99.9).
+    if (zoomInButton) zoomInButton.disabled = !ready || zoom >= 99.5;
+    if (zoomOutButton) zoomOutButton.disabled = !ready || zoom <= 0.5;
+  }
+
   function setState(state: State, message?: string) {
     viewerRoot.dataset['state'] = state;
+    updateControls();
     for (const panel of tour?.querySelectorAll<HTMLElement>('[data-status]') ?? []) {
       panel.hidden = panel.dataset['status'] !== state;
     }
@@ -123,7 +138,10 @@ export function initShowroom(): void {
         setState('error', 'Das Panorama konnte nicht geladen werden.');
       });
       instance.addEventListener('position-updated', syncCamera);
-      instance.addEventListener('zoom-updated', syncCamera);
+      instance.addEventListener('zoom-updated', () => {
+        syncCamera();
+        updateControls();
+      });
     } catch (error) {
       destroy();
       const unsupported = error instanceof Error && /webgl/i.test(error.message);
@@ -169,6 +187,15 @@ export function initShowroom(): void {
       600,
     );
   }
+
+  // Custom controls (the viewer's own navbar is disabled).
+  resetButton?.addEventListener('click', () => reset());
+  zoomInButton?.addEventListener('click', () => {
+    if (viewer) moveTo({ zoom: Math.min(100, viewer.getZoomLevel() + ZOOM_STEP) }, 300);
+  });
+  zoomOutButton?.addEventListener('click', () => {
+    if (viewer) moveTo({ zoom: Math.max(0, viewer.getZoomLevel() - ZOOM_STEP) }, 300);
+  });
 
   tour.querySelector('[data-action="retry"]')?.addEventListener('click', () => {
     destroy();
