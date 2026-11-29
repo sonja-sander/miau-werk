@@ -2,15 +2,16 @@
 
 ## Status
 
-| Phase | Status |
-|---|---|
-| A – Fundament | in Arbeit |
+| Phase                    | Status                      |
+| ------------------------ | --------------------------- |
+| A – Fundament            | in Arbeit                   |
 | B – Layout & Komponenten | offen (wartet auf Freigabe) |
-| C – Seiten | offen |
-| D – Motion & Showroom | offen |
-| E – Qualität | offen |
+| C – Seiten               | offen                       |
+| D – Motion & Showroom    | offen                       |
+| E – Qualität             | offen                       |
 
 ### Phase A – Checkliste
+
 - [ ] A1 Implementierungsplan im Repository
 - [ ] A2 Astro-Projekt mit striktem TypeScript und Node 24
 - [ ] A3 ESLint und Prettier
@@ -19,21 +20,24 @@
 - [ ] A6 Bilder und Panorama übernehmen
 
 ### Validierungsprotokoll
+
 Hier werden nur tatsächlich ausgeführte Prüfungen mit ihrem Ergebnis eingetragen.
 
 | Schritt | Befehl | Ergebnis |
-|---|---|---|
+| ------- | ------ | -------- |
 
 ## Kontext
 
 Das Repository enthält bisher nur `CLAUDE.md`, `.gitignore` und den originalen Claude-Design-Export unter `docs/design/`. Ziel ist eine produktionsreife Astro-Website, die das Design 1:1 übernimmt. Dazu kommen dezente GSAP-Animationen und ein virtueller 360°-Showroom (Photo Sphere Viewer + Markers Plugin) für eine Küche. Die Umsetzung erfolgt in kleinen, atomaren Commits auf `feature/initial-website`.
 
 **Entscheidungen der Nutzerin:**
+
 - Der Rundgang behält den Küchen-Umschalter. Sage ist aktiv, Ivory und Oak sind deaktiviert und zeigen „folgt bald“.
 - Die Schriften werden selbst gehostet (DSGVO).
 - Das Hosting ist noch offen. Vorerst gibt es nur CI ohne Deployment.
 
 **Verbindliche Anpassungen nach dem Review (Runde 2):**
+
 1. GitHub Actions wird schon in Phase A eingerichtet, direkt nach Astro und ESLint. Die Playwright-Tests kommen später in die Pipeline.
 2. Dieselbe Node-Version lokal und in CI: **Node 24 (LTS)**, lokal installiert ist 24.18.0. Sie steht in `.nvmrc` (`24`) und in `package.json` unter `"engines": { "node": ">=24 <25" }`. Die CI liest `node-version-file: .nvmrc`.
 3. `docs/design/**` wird von ESLint (`ignores`), Prettier (`.prettierignore`), TypeScript (`tsconfig` `exclude`) und Astro nicht geprüft und nicht verändert.
@@ -53,34 +57,36 @@ Das Repository enthält bisher nur `CLAUDE.md`, `.gitignore` und den originalen 
 
 ## 1. Repository-Analyse (Ist-Zustand)
 
-| Punkt | Befund |
-|---|---|
-| Branch | `feature/initial-website`, synchron mit `origin/feature/initial-website`, Working Tree sauber |
-| Commits | `c2bed41` chore: initialize repository…, `4ce935a` chore(design): import original Claude Design… |
-| Remote | `origin` → `https://github.com/sonja-sander/miau-werk.git` (main + Feature-Branch vorhanden) |
-| Design-Export | vollständig committet (`git ls-files docs`): 23 `.dc.html`, README, canvas.json, tokens.json, 25 Assets, `_runtime/` |
-| `public/images`, `public/panoramas` | lokal vorhanden, aber leer (Git versioniert keine leeren Ordner) |
-| Tooling | Node v24.18.0, npm 11.16.0 – keine `package.json`, keine Scripts, kein CI |
-| `.gitignore` | deckt node_modules, dist, .astro, .env, Playwright-Reports ab ✔ |
+| Punkt                               | Befund                                                                                                               |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Branch                              | `feature/initial-website`, synchron mit `origin/feature/initial-website`, Working Tree sauber                        |
+| Commits                             | `c2bed41` chore: initialize repository…, `4ce935a` chore(design): import original Claude Design…                     |
+| Remote                              | `origin` → `https://github.com/sonja-sander/miau-werk.git` (main + Feature-Branch vorhanden)                         |
+| Design-Export                       | vollständig committet (`git ls-files docs`): 23 `.dc.html`, README, canvas.json, tokens.json, 25 Assets, `_runtime/` |
+| `public/images`, `public/panoramas` | lokal vorhanden, aber leer (Git versioniert keine leeren Ordner)                                                     |
+| Tooling                             | Node v24.18.0, npm 11.16.0 – keine `package.json`, keine Scripts, kein CI                                            |
+| `.gitignore`                        | deckt node_modules, dist, .astro, .env, Playwright-Reports ab ✔                                                      |
 
 **Fehlende Voraussetzungen:** Astro-Projekt, Abhängigkeiten, die npm-Scripts `check`, `lint`, `build` und `test`, ESLint-Konfiguration, Playwright-Setup, CI-Workflow, `docs/implementation-plan.md`, selbst gehostete Schriftdateien und optimierte Bilder.
 
 ## 2. Design-Analyse
 
 ### Seiten (canvas.json)
-| Design-Datei | Route | Höhe Desktop |
-|---|---|---|
-| Main | `/` | 7748 |
-| Kuechenausstellung | `/kuechenausstellung` | 5609 |
-| Rundgang (interaktiv) | `/rundgang` | 900 (Vollbild) |
-| Marken | `/marken` | 4477 |
-| UeberUns | `/ueber-uns` | 3841 |
-| Termin | `/termin` | 3025 |
-| Impressum / Datenschutz | `/impressum`, `/datenschutz` | 2221 / 2479 |
+
+| Design-Datei            | Route                        | Höhe Desktop   |
+| ----------------------- | ---------------------------- | -------------- |
+| Main                    | `/`                          | 7748           |
+| Kuechenausstellung      | `/kuechenausstellung`        | 5609           |
+| Rundgang (interaktiv)   | `/rundgang`                  | 900 (Vollbild) |
+| Marken                  | `/marken`                    | 4477           |
+| UeberUns                | `/ueber-uns`                 | 3841           |
+| Termin                  | `/termin`                    | 3025           |
+| Impressum / Datenschutz | `/impressum`, `/datenschutz` | 2221 / 2479    |
 
 **Wichtig:** Die Dateien `*Tablet.dc.html` und `*Mobil.dc.html` (sowie `Mobile.dc.html`) sind nur Hüllen. Sie binden die Desktop-Komponente per `<dc-import>` in 834 bzw. 390 px Breite ein. **Das responsive Verhalten steckt vollständig in den Media Queries der Desktop-Dateien** und ist damit die Referenz. Für den Rundgang gibt es keine Tablet-Variante.
 
 ### Design-System (tokens.json + Inline-CSS)
+
 - **Farben:** paper `#fafaf8`, ink `#171717`, forest `#314e44`, sage `#8c9b85`, sand `#efece2`, champagne `#d7c89d`, brass `#b79b56`, umber `#302e25`, on-dark `#fff`, footer-line `#4a4a44`, photo-scrim `rgba(23,23,23,.38)`, dazu das Overlay `.ov2` mit `.5`. Kontrastregeln stehen in tokens.json (brass und champagne sind nur Dekoration).
 - **Typografie:** Raleway 300/400/500 für Display und UI, Open Sans 400/600 für Fließtext. Die Größen sind fluid, z. B. `--fs-h1: clamp(42px, 2.9vw + 30px, 72px)`, `--fs-hero`, `--fs-h2xl`, `--fs-h2`, `--fs-h2s`, `--fs-h3`. Eyebrow 12px/.14em in Versalien, Button 13px/.14em, Logo 22px/.32em.
 - **Abstände:** `--gutter clamp(20px,4.5vw,56px)`, `--sec-default/-spacious/-compact`, `--head-gap`, `--box-pad`, `--overlap`, Container 1240px, Header 88px.
@@ -88,24 +94,26 @@ Das Repository enthält bisher nur `CLAUDE.md`, `.gitignore` und den originalen 
 - **Breakpoints:** 1199 (lg), 1099 (Steps 2×2), 1023 (Burger-Menü, gestapelte Editorial-Layouts mit −60px Pull-up), 767 (eine Spalte).
 
 ### Wiederkehrende Komponenten
+
 Header (Logo, Nav mit `aria-current`, CTA, CSS-Checkbox-Burger + Mobile-Menü mit zusätzlichem Eintrag „360°-Rundgang“), Footer (forest, 4 Spalten), Button-Varianten (`btn`, `solid`, `light`), Textlink `lnk` (mit `lnk-soon`), Eyebrow `lbl`, Page-Hero `phero` mit Overlay, Editorial-Überlappung (`edi`, `mk`, `mat`), Kollektionskarten (`cards/card`), Kollektionszeilen (`col`, `col.rev`), Spec-Liste `dl`, Steps/Values-Raster, Reviews (`rv.big`, `rv.sm`), Bild-CTA (`fin`, `ctaimg`), Markenkarten (`br`, `foc`-Chips, `grp`-Header), Team (`pp`), Formular (`f`, `fx`), FAQ (`details`), Legal-Layout, Notice-Bar (`note`).
 
 ### Asset-Inventar (25 Dateien, Inhalt-Hash-Namen)
-| Asset | Maße | Verwendung |
-|---|---|---|
-| `06bce5eb….jpg` | **4096×2048 (2:1), 1.1 MB** | **Equirektangulares Sage-Panorama** → Showroom (visuell geprüft: echte 360°-Projektion) |
-| `d066315f….jpg` | 2576×1438 | Startseiten-Hero |
-| `a71eea0c….jpg` | 1739×904 | Sage (Karten, Hero der Ausstellung) |
-| `f5a55dda….png` | 1200×896, 1.4 MB | Ivory / „luna“ |
-| `4605ecaf….jpg` | 1190×1322 | Oak (oakc, oakr, ctak) |
-| `9e5612f8….jpg` | 1671×941 | Marken-Teaser, Siamens |
-| `c9d0d30a….jpg` = `fe37506e….jpg` | 1083×1452 | **identische Duplikate** (intro, mat, ctam) → nur eine Datei übernehmen |
-| `60a14ed3….jpg`, `d4771045….jpg` | – | Review 2, Abschluss-CTA |
-| `f0de93fa….jpg`, `8e50f2e3….jpg`, `699fc839….png` | – | Miaubilia, Häckater, Mielze |
-| `be346225….jpg`, `061d446e…`, `07eb9604…`, `bfc063ca….jpg`, `7382405b….jpg` | – | Über-uns-Hero, Team (450×600, klein), CTA |
-| `201c623a….jpg`, `bc35583b….jpg` | – | Termin-Hero, Studio-Fassade |
-| `a14cde80….png` | 896×1200 | nur Oak-Hintergrund im Rundgang-Prototyp → entfällt (kein Panorama) |
-| `e88c9db0…`, `9a4dc346…`, `fea07781…`, `ea459897….png` | je ~1.4 MB | **nirgends verwendet** → nicht übernehmen |
+
+| Asset                                                                       | Maße                        | Verwendung                                                                              |
+| --------------------------------------------------------------------------- | --------------------------- | --------------------------------------------------------------------------------------- |
+| `06bce5eb….jpg`                                                             | **4096×2048 (2:1), 1.1 MB** | **Equirektangulares Sage-Panorama** → Showroom (visuell geprüft: echte 360°-Projektion) |
+| `d066315f….jpg`                                                             | 2576×1438                   | Startseiten-Hero                                                                        |
+| `a71eea0c….jpg`                                                             | 1739×904                    | Sage (Karten, Hero der Ausstellung)                                                     |
+| `f5a55dda….png`                                                             | 1200×896, 1.4 MB            | Ivory / „luna“                                                                          |
+| `4605ecaf….jpg`                                                             | 1190×1322                   | Oak (oakc, oakr, ctak)                                                                  |
+| `9e5612f8….jpg`                                                             | 1671×941                    | Marken-Teaser, Siamens                                                                  |
+| `c9d0d30a….jpg` = `fe37506e….jpg`                                           | 1083×1452                   | **identische Duplikate** (intro, mat, ctam) → nur eine Datei übernehmen                 |
+| `60a14ed3….jpg`, `d4771045….jpg`                                            | –                           | Review 2, Abschluss-CTA                                                                 |
+| `f0de93fa….jpg`, `8e50f2e3….jpg`, `699fc839….png`                           | –                           | Miaubilia, Häckater, Mielze                                                             |
+| `be346225….jpg`, `061d446e…`, `07eb9604…`, `bfc063ca….jpg`, `7382405b….jpg` | –                           | Über-uns-Hero, Team (450×600, klein), CTA                                               |
+| `201c623a….jpg`, `bc35583b….jpg`                                            | –                           | Termin-Hero, Studio-Fassade                                                             |
+| `a14cde80….png`                                                             | 896×1200                    | nur Oak-Hintergrund im Rundgang-Prototyp → entfällt (kein Panorama)                     |
+| `e88c9db0…`, `9a4dc346…`, `fea07781…`, `ea459897….png`                      | je ~1.4 MB                  | **nirgends verwendet** → nicht übernehmen                                               |
 
 ---
 
@@ -130,9 +138,11 @@ Header (Logo, Nav mit `aria-current`, CTA, CSS-Checkbox-Burger + Mobile-Menü mi
 ## 4. Architektur
 
 ### Routing (statisch, `output: 'static'`)
+
 `src/pages/index.astro`, `kuechenausstellung.astro`, `rundgang.astro`, `marken.astro`, `ueber-uns.astro`, `termin.astro`, `impressum.astro`, `datenschutz.astro`, `404.astro`.
 
 ### Projektstruktur
+
 ```
 src/
   assets/images/            # optimierbare Fotos (umbenannt: hero-sage.jpg, collection-ivory.png …)
@@ -163,6 +173,7 @@ tests/e2e/                  # Playwright-Specs
 docs/implementation-plan.md
 .github/workflows/ci.yml
 ```
+
 Komponentenspezifisches CSS kommt als scoped `<style>` in die jeweilige `.astro`-Datei. Global bleiben nur Tokens, Basis-Styles und die wirklich geteilten Bausteine.
 
 ---
@@ -174,6 +185,7 @@ Komponentenspezifisches CSS kommt als scoped `<style>` in die jeweilige `.astro`
 **Responsive:** Mobile-first neu geschrieben, mit identischem Ergebnis bei 390/834/1440. Die gestapelten Overlaps unter 1024 (Bild randlos per `calc(-1 * var(--gutter))`, Box mit −60px) sowie die Varianten 768–1023 (2er/3er-Raster) werden aus den Desktop-Dateien übernommen. Das Burger-Menü wird als `<button aria-expanded aria-controls>` umgesetzt statt als Checkbox-Hack (bessere Barrierefreiheit), inklusive Escape-Taste, Fokus-Rückgabe und Schließen bei Resize über 1023. Ohne JavaScript bleibt die Navigation per Footer erreichbar.
 
 **GSAP:** Es wird nur auf Seiten mit Animationen geladen (Modul-Import über ein `<script>` in den Sektionen bzw. im Layout).
+
 - Hero: Die Inhalte des Panels (Eyebrow, H1, Text, Buttons) blenden gestaffelt ein (opacity + y 16–24px, ca. 0.8s, `power2.out`).
 - Scroll: `[data-reveal]`-Elemente (Section-Header, Karten, Steps, Overlap-Boxen) per `ScrollTrigger.batch` mit `once: true`.
 - Parallaxe: zunächst keine. Sie wird nur optional nach einem visuellen Review ergänzt (Schritt 27).
@@ -181,6 +193,7 @@ Komponentenspezifisches CSS kommt als scoped `<style>` in die jeweilige `.astro`
 - Lifecycle: Ein `gsap.context()`/`matchMedia` pro Seite, `revert()` bei `astro:before-swap`, falls später View Transitions eingeführt werden. Vorerst gibt es keine View Transitions (YAGNI).
 
 **Virtueller Showroom (`/rundgang`):**
+
 - Das Layout entspricht dem Design: Vollbild `100svh`, Verlaufsschatten, Top-Bar (Logo, „Zurück zur Ausstellung“, aktuelle Kollektion, CTA), Bottom-Bar (Reset + Zoom, Hinweistext, Kollektions-Umschalter, Übersichtskarte nur auf Desktop). Das ist die einzige Seite ohne regulären Header und Footer.
 - `src/data/showroom.ts` enthält typisierte Daten: `panorama` (src, Name, Start-Yaw/Pitch/Zoom), `hotspots[]` (`id`, `yaw`, `pitch`, `label`, `material`, `description`) und `collections[]` (Sage aktiv, Ivory/Oak `available: false`).
 - `src/scripts/showroom.ts` übernimmt die Rendering-Logik. Die PSV-Module werden per dynamischem `import()` erst geladen, wenn der Viewer-Container sichtbar ist (die Seite ist ohnehin der Viewer). Dazu kommen `navbar: false` und eigene Buttons: Reset → `animate()` auf die Startansicht, Zoom → `zoomIn()/zoomOut()`.
@@ -209,55 +222,60 @@ Komponentenspezifisches CSS kommt als scoped `<style>` in die jeweilige `.astro`
 Validierung nach jedem Schritt, sobald verfügbar: `npm run check && npm run lint && npm run build` (+ `npm run test` ab Schritt 18). Vor jedem Commit: `git status`, `git diff`, gezieltes `git add`, `git diff --staged`. Gepusht wird nach jeder abgeschlossenen Phase (A–E).
 
 ### Phase A – Fundament (einzige freigegebene Phase)
-| # | Ziel / Umfang | Erwartete Dateien | Akzeptanzkriterien | Validierung | Commit |
-|---|---|---|---|---|---|
-| A1 | Aktualisierten Plan im Repo ablegen | `docs/implementation-plan.md` | Phasen, Kriterien, Entscheidungen, Review-Anpassungen, Status-Checkliste | `git diff --staged` | `docs: add implementation plan` |
-| A2 | Astro-Projekt (aktuelle stabile Version, vorher in der Doku geprüft) mit `strictest`-TS, Node 24 festgelegt; ohne `site` (Domain offen); Platzhalter-Startseite | `package.json` (Scripts `dev`, `build`, `preview`, `check`, `engines`), `package-lock.json`, `.nvmrc`, `astro.config.mjs`, `tsconfig.json` (exclude `docs/design`), `src/pages/index.astro` | `npm run check` und `npm run build` grün; `docs/design` unverändert | `npm run check`, `npm run build` | `chore: initialize Astro project with strict TypeScript` |
-| A3 | ESLint (flat config: typescript-eslint, eslint-plugin-astro) + Prettier (prettier-plugin-astro); Scripts `lint`, `format`, `format:check` | `eslint.config.js`, `.prettierrc.json`, `.prettierignore` | `docs/design/**`, `dist`, `.astro` ignoriert; `lint` und `format:check` grün; `git status` zeigt keine Änderungen in `docs/design` | `npm run lint`, `npm run format:check` | `chore: configure ESLint and Prettier` |
-| A4 | GitHub-Actions-CI: Push/PR → `npm ci`, `check`, `lint`, `format:check`, `build` (Node aus `.nvmrc`, npm-Cache) | `.github/workflows/ci.yml` | Lauf auf GitHub nach dem Push grün (Ergebnis per `gh run list/view` geprüft, falls `gh` verfügbar) | lokal dieselben Befehle | `ci: add GitHub Actions validation workflow` |
-| A5 | Design-Tokens, Basis-Styles, selbst gehostete Schriften (Raleway 300/400/500, Open Sans 400/600, woff2 latin; Weg: Astro-Fonts-API, falls stabil, sonst `@fontsource`) | `src/styles/{tokens,fonts,base}.css`, ggf. `public/fonts/*` | Alle Tokens aus tokens.json als Custom Properties + fluide Werte; Platzhalter-Seite nutzt sie; keine Anfrage an Google im Build-Output | `check`, `lint`, `format:check`, `build`, grep auf `fonts.googleapis` in `dist` | `feat(design-system): define design tokens and self-hosted fonts` |
-| A6 | Bilder **kopieren** (nicht verschieben), semantisch benennen, Duplikat und ungenutzte PNGs weglassen; Panorama nach `public/panoramas/sage-kitchen.jpg` | `src/assets/images/*`, `public/panoramas/sage-kitchen.jpg`, Zuordnungstabelle im Plan | 19 Bilder + 1 Panorama; Hash-Vergleich zeigt identische Kopien; `docs/design` unverändert | `build`, `git status docs/design` | `chore(assets): add kitchen photography and panorama` |
+
+| #   | Ziel / Umfang                                                                                                                                                          | Erwartete Dateien                                                                                                                                                                           | Akzeptanzkriterien                                                                                                                     | Validierung                                                                     | Commit                                                            |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| A1  | Aktualisierten Plan im Repo ablegen                                                                                                                                    | `docs/implementation-plan.md`                                                                                                                                                               | Phasen, Kriterien, Entscheidungen, Review-Anpassungen, Status-Checkliste                                                               | `git diff --staged`                                                             | `docs: add implementation plan`                                   |
+| A2  | Astro-Projekt (aktuelle stabile Version, vorher in der Doku geprüft) mit `strictest`-TS, Node 24 festgelegt; ohne `site` (Domain offen); Platzhalter-Startseite        | `package.json` (Scripts `dev`, `build`, `preview`, `check`, `engines`), `package-lock.json`, `.nvmrc`, `astro.config.mjs`, `tsconfig.json` (exclude `docs/design`), `src/pages/index.astro` | `npm run check` und `npm run build` grün; `docs/design` unverändert                                                                    | `npm run check`, `npm run build`                                                | `chore: initialize Astro project with strict TypeScript`          |
+| A3  | ESLint (flat config: typescript-eslint, eslint-plugin-astro) + Prettier (prettier-plugin-astro); Scripts `lint`, `format`, `format:check`                              | `eslint.config.js`, `.prettierrc.json`, `.prettierignore`                                                                                                                                   | `docs/design/**`, `dist`, `.astro` ignoriert; `lint` und `format:check` grün; `git status` zeigt keine Änderungen in `docs/design`     | `npm run lint`, `npm run format:check`                                          | `chore: configure ESLint and Prettier`                            |
+| A4  | GitHub-Actions-CI: Push/PR → `npm ci`, `check`, `lint`, `format:check`, `build` (Node aus `.nvmrc`, npm-Cache)                                                         | `.github/workflows/ci.yml`                                                                                                                                                                  | Lauf auf GitHub nach dem Push grün (Ergebnis per `gh run list/view` geprüft, falls `gh` verfügbar)                                     | lokal dieselben Befehle                                                         | `ci: add GitHub Actions validation workflow`                      |
+| A5  | Design-Tokens, Basis-Styles, selbst gehostete Schriften (Raleway 300/400/500, Open Sans 400/600, woff2 latin; Weg: Astro-Fonts-API, falls stabil, sonst `@fontsource`) | `src/styles/{tokens,fonts,base}.css`, ggf. `public/fonts/*`                                                                                                                                 | Alle Tokens aus tokens.json als Custom Properties + fluide Werte; Platzhalter-Seite nutzt sie; keine Anfrage an Google im Build-Output | `check`, `lint`, `format:check`, `build`, grep auf `fonts.googleapis` in `dist` | `feat(design-system): define design tokens and self-hosted fonts` |
+| A6  | Bilder **kopieren** (nicht verschieben), semantisch benennen, Duplikat und ungenutzte PNGs weglassen; Panorama nach `public/panoramas/sage-kitchen.jpg`                | `src/assets/images/*`, `public/panoramas/sage-kitchen.jpg`, Zuordnungstabelle im Plan                                                                                                       | 19 Bilder + 1 Panorama; Hash-Vergleich zeigt identische Kopien; `docs/design` unverändert                                              | `build`, `git status docs/design`                                               | `chore(assets): add kitchen photography and panorama`             |
 
 **Abschluss Phase A:** `git push origin feature/initial-website`, CI-Status prüfen und den Bericht liefern: Commits und Hashes, installierte Abhängigkeiten mit Versionen aus `package.json`, wörtliche Ergebnisse aller ausgeführten Prüfungen, Push- und CI-Status sowie Einschränkungen. **Dann stoppen.**
 
 ### Phase B – Layout & Komponenten
-| # | Ziel / Umfang | Dateien | Akzeptanz | Commit |
-|---|---|---|---|---|
-| 6 | BaseLayout mit SEO-Head, Skip-Link | `src/layouts/BaseLayout.astro`, `src/components/layout/Seo.astro`, `src/data/site.ts` | Titel/Beschreibung/Canonical/OG pro Seite setzbar | `feat(layout): implement base layout with SEO metadata` |
-| 7 | Header + responsive Navigation (Burger als zugänglicher Button) | `Header.astro`, `src/scripts/navigation.ts` | 1440: Nav + CTA; ≤1023: Burger, aria-expanded, Escape, Fokus | `feat(navigation): implement responsive header navigation` |
-| 8 | Footer | `Footer.astro` | Entspricht Design auf 1440/834/390 (4/2/1 Spalten) | `feat(layout): implement site footer` |
-| 9 | UI-Grundbausteine | `ui/Button, TextLink, Eyebrow, Photo, SpecList` | `Photo` kapselt `<Picture>` + object-position | `feat(ui): add shared UI primitives` |
+
+| #   | Ziel / Umfang                                                   | Dateien                                                                               | Akzeptanz                                                    | Commit                                                     |
+| --- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------- |
+| 6   | BaseLayout mit SEO-Head, Skip-Link                              | `src/layouts/BaseLayout.astro`, `src/components/layout/Seo.astro`, `src/data/site.ts` | Titel/Beschreibung/Canonical/OG pro Seite setzbar            | `feat(layout): implement base layout with SEO metadata`    |
+| 7   | Header + responsive Navigation (Burger als zugänglicher Button) | `Header.astro`, `src/scripts/navigation.ts`                                           | 1440: Nav + CTA; ≤1023: Burger, aria-expanded, Escape, Fokus | `feat(navigation): implement responsive header navigation` |
+| 8   | Footer                                                          | `Footer.astro`                                                                        | Entspricht Design auf 1440/834/390 (4/2/1 Spalten)           | `feat(layout): implement site footer`                      |
+| 9   | UI-Grundbausteine                                               | `ui/Button, TextLink, Eyebrow, Photo, SpecList`                                       | `Photo` kapselt `<Picture>` + object-position                | `feat(ui): add shared UI primitives`                       |
 
 ### Phase C – Seiten
-| # | Ziel | Dateien | Akzeptanz | Commit |
-|---|---|---|---|---|
-| 10 | Startseite: Hero + Philosophie-Overlap | `index.astro`, `sections/HomeHero`, `EditorialOverlap` | Vergleich mit Main.dc.html in 3 Breiten | `feat(home): implement hero and philosophy section` |
-| 11 | Startseite: Kollektionen, Marken-Teaser, Steps | `CollectionCards`, `BrandTeaser`, `Steps`, `data/collections.ts`, `steps.ts` | dto. | `feat(home): implement collections, brands and process sections` |
-| 12 | Startseite: Reviews + Abschluss-CTA | `Reviews`, `ImageCta`, `data/reviews.ts` | dto. | `feat(home): implement testimonials and closing CTA` |
-| 13 | Küchenausstellung | `kuechenausstellung.astro`, `PageHero`, `CollectionRow`, `MaterialsOverlap` | inkl. „360°-Rundgang folgt bald“ | `feat(showroom-page): implement kitchen exhibition page` |
-| 14 | Marken | `marken.astro`, `BrandCard`, `data/brands.ts` | | `feat(brands): implement brands page` |
-| 15 | Über uns | `ueber-uns.astro`, `TeamMember`, `data/team.ts` | | `feat(about): implement about page` |
-| 16 | Termin (deaktiviertes Formular, FAQ) | `termin.astro`, `AppointmentForm`, `Faq`, `data/faq.ts` | Formular zugänglich, Hinweis verknüpft | `feat(appointment): implement appointment page` |
-| 17 | Impressum, Datenschutz (Viewer-Text angepasst), 404 | `impressum.astro`, `datenschutz.astro`, `404.astro`, `LegalLayout` | | `feat(legal): implement legal pages and 404` |
+
+| #   | Ziel                                                | Dateien                                                                      | Akzeptanz                               | Commit                                                           |
+| --- | --------------------------------------------------- | ---------------------------------------------------------------------------- | --------------------------------------- | ---------------------------------------------------------------- |
+| 10  | Startseite: Hero + Philosophie-Overlap              | `index.astro`, `sections/HomeHero`, `EditorialOverlap`                       | Vergleich mit Main.dc.html in 3 Breiten | `feat(home): implement hero and philosophy section`              |
+| 11  | Startseite: Kollektionen, Marken-Teaser, Steps      | `CollectionCards`, `BrandTeaser`, `Steps`, `data/collections.ts`, `steps.ts` | dto.                                    | `feat(home): implement collections, brands and process sections` |
+| 12  | Startseite: Reviews + Abschluss-CTA                 | `Reviews`, `ImageCta`, `data/reviews.ts`                                     | dto.                                    | `feat(home): implement testimonials and closing CTA`             |
+| 13  | Küchenausstellung                                   | `kuechenausstellung.astro`, `PageHero`, `CollectionRow`, `MaterialsOverlap`  | inkl. „360°-Rundgang folgt bald“        | `feat(showroom-page): implement kitchen exhibition page`         |
+| 14  | Marken                                              | `marken.astro`, `BrandCard`, `data/brands.ts`                                |                                         | `feat(brands): implement brands page`                            |
+| 15  | Über uns                                            | `ueber-uns.astro`, `TeamMember`, `data/team.ts`                              |                                         | `feat(about): implement about page`                              |
+| 16  | Termin (deaktiviertes Formular, FAQ)                | `termin.astro`, `AppointmentForm`, `Faq`, `data/faq.ts`                      | Formular zugänglich, Hinweis verknüpft  | `feat(appointment): implement appointment page`                  |
+| 17  | Impressum, Datenschutz (Viewer-Text angepasst), 404 | `impressum.astro`, `datenschutz.astro`, `404.astro`, `LegalLayout`           |                                         | `feat(legal): implement legal pages and 404`                     |
 
 ### Phase D – Motion & Showroom
-| # | Ziel | Dateien | Akzeptanz | Commit |
-|---|---|---|---|---|
-| 18 | Playwright-Setup + Smoke-Tests + axe; **CI um Playwright erweitern** | `playwright.config.ts`, `tests/e2e/{pages,navigation,a11y}.spec.ts`, `test`-Script, `ci.yml` | `npm run test` lokal und in CI grün | `test: set up Playwright with smoke and accessibility tests` |
-| 19 | GSAP-Animationen, minimal: Hero-Einblendung + Scroll-Reveals, **keine Parallaxe** | `src/scripts/motion.ts`, `data-reveal`-Attribute | Reduced Motion → keine Animation; ohne JS alles sichtbar | `feat(motion): implement GSAP entrance and scroll animations` |
-| 20 | Showroom-Daten + Seitengerüst (statisch, mit Vorschaubild) | `data/showroom.ts`, `rundgang.astro`, `showroom/ShowroomViewer.astro` | Layout = Rundgang.dc.html | `feat(showroom): add panorama configuration and page layout` |
-| 21 | PSV-Integration, Lade-/Fehlerzustand, Cleanup, bfcache (`pagehide` → destroy, `pageshow.persisted` → re-init); **Panorama-Prüfung im Viewer** (Naht ±180°, Zenit/Nadir) mit Screenshots | `scripts/showroom.ts` | Panorama dreht per Maus/Touch/Tastatur; Fehler-Overlay; funktioniert nach Zurück-Navigation; Befund der Panorama-Prüfung dokumentiert | `feat(showroom): integrate Photo Sphere Viewer` |
-| 22 | Eigene Controls: Reset, Zoom, Kollektions-Umschalter (folgt bald), Übersichtskarte | dto. | Reset animiert zur Startansicht | `feat(showroom): implement custom viewer controls` |
-| 23 | Material-Hotspots + Detail-Panel | `scripts/showroom.ts`, Panel-Markup | Hotspots sitzen auf Insel/Fronten/Leuchten; per Tastatur erreichbar | `feat(showroom): implement material hotspots` |
-| 24 | Showroom-Tests | `tests/e2e/showroom.spec.ts` | Interaktion, Fehlerzustand, Zurück-Navigation (bfcache) getestet | `test(showroom): add interaction tests` |
+
+| #   | Ziel                                                                                                                                                                                    | Dateien                                                                                      | Akzeptanz                                                                                                                             | Commit                                                        |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| 18  | Playwright-Setup + Smoke-Tests + axe; **CI um Playwright erweitern**                                                                                                                    | `playwright.config.ts`, `tests/e2e/{pages,navigation,a11y}.spec.ts`, `test`-Script, `ci.yml` | `npm run test` lokal und in CI grün                                                                                                   | `test: set up Playwright with smoke and accessibility tests`  |
+| 19  | GSAP-Animationen, minimal: Hero-Einblendung + Scroll-Reveals, **keine Parallaxe**                                                                                                       | `src/scripts/motion.ts`, `data-reveal`-Attribute                                             | Reduced Motion → keine Animation; ohne JS alles sichtbar                                                                              | `feat(motion): implement GSAP entrance and scroll animations` |
+| 20  | Showroom-Daten + Seitengerüst (statisch, mit Vorschaubild)                                                                                                                              | `data/showroom.ts`, `rundgang.astro`, `showroom/ShowroomViewer.astro`                        | Layout = Rundgang.dc.html                                                                                                             | `feat(showroom): add panorama configuration and page layout`  |
+| 21  | PSV-Integration, Lade-/Fehlerzustand, Cleanup, bfcache (`pagehide` → destroy, `pageshow.persisted` → re-init); **Panorama-Prüfung im Viewer** (Naht ±180°, Zenit/Nadir) mit Screenshots | `scripts/showroom.ts`                                                                        | Panorama dreht per Maus/Touch/Tastatur; Fehler-Overlay; funktioniert nach Zurück-Navigation; Befund der Panorama-Prüfung dokumentiert | `feat(showroom): integrate Photo Sphere Viewer`               |
+| 22  | Eigene Controls: Reset, Zoom, Kollektions-Umschalter (folgt bald), Übersichtskarte                                                                                                      | dto.                                                                                         | Reset animiert zur Startansicht                                                                                                       | `feat(showroom): implement custom viewer controls`            |
+| 23  | Material-Hotspots + Detail-Panel                                                                                                                                                        | `scripts/showroom.ts`, Panel-Markup                                                          | Hotspots sitzen auf Insel/Fronten/Leuchten; per Tastatur erreichbar                                                                   | `feat(showroom): implement material hotspots`                 |
+| 24  | Showroom-Tests                                                                                                                                                                          | `tests/e2e/showroom.spec.ts`                                                                 | Interaktion, Fehlerzustand, Zurück-Navigation (bfcache) getestet                                                                      | `test(showroom): add interaction tests`                       |
 
 ### Phase E – Qualität
-| # | Ziel | Dateien | Commit |
-|---|---|---|---|
-| 25 | SEO-Grundlage: robots.txt, Favicon, OG-Tags; Sitemap/Canonical nur bei gesetztem `site` (bis zur Domain-Entscheidung inaktiv); **kein JSON-LD mit erfundenen Daten** | `astro.config.mjs`, `public/robots.txt`, `public/favicon.svg` | `feat(seo): add robots, favicon and conditional sitemap` |
-| 26 | Performance-Feinschliff (Preloads, Bildgrößen, Panorama-Kompression) | diverse | `perf(images): optimize image delivery and font loading` |
-| 27 | Optional nach visuellem Review: dezente Parallaxe | `motion.ts` | `feat(motion): add subtle parallax to editorial images` |
-| 28 | README + Plan-Abschluss | `README.md`, `docs/implementation-plan.md` | `docs: document project setup and architecture` |
+
+| #   | Ziel                                                                                                                                                                 | Dateien                                                       | Commit                                                   |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------- |
+| 25  | SEO-Grundlage: robots.txt, Favicon, OG-Tags; Sitemap/Canonical nur bei gesetztem `site` (bis zur Domain-Entscheidung inaktiv); **kein JSON-LD mit erfundenen Daten** | `astro.config.mjs`, `public/robots.txt`, `public/favicon.svg` | `feat(seo): add robots, favicon and conditional sitemap` |
+| 26  | Performance-Feinschliff (Preloads, Bildgrößen, Panorama-Kompression)                                                                                                 | diverse                                                       | `perf(images): optimize image delivery and font loading` |
+| 27  | Optional nach visuellem Review: dezente Parallaxe                                                                                                                    | `motion.ts`                                                   | `feat(motion): add subtle parallax to editorial images`  |
+| 28  | README + Plan-Abschluss                                                                                                                                              | `README.md`, `docs/implementation-plan.md`                    | `docs: document project setup and architecture`          |
 
 Nach jeder Phase folgt ein Push auf `origin/feature/initial-website` und ein Abschlussbericht (Features, Branch, Commits mit Hashes, Validierungsergebnisse, Push-Status, Einschränkungen, offene Aufgaben). Es gibt keinen Merge nach `main` ohne Freigabe.
 

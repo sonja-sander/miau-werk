@@ -1,0 +1,10 @@
+# Keep LF line endings in the working tree so Prettier checks pass on every OS
+* text=auto eol=lf
+
+# Binary assets
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.webp binary
+*.avif binary
+*.woff2 binary

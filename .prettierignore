@@ -1,0 +1,14 @@
+# Original Claude Design export – kept verbatim, never formatted
+docs/design/
+
+# User-maintained project instructions
+CLAUDE.md
+
+# Generated output and dependencies
+dist/
+.astro/
+node_modules/
+package-lock.json
+coverage/
+playwright-report/
+test-results/
