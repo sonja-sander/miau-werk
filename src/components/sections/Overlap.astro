@@ -1,0 +1,122 @@
+---
+/**
+ * Editorial overlap: a sand text box with a portrait photo reaching out of it
+ * (design classes .edi, .mk, .mat). Below 1024px the photo becomes full-bleed
+ * and the box is pulled up over it.
+ */
+import type { ComponentProps } from 'astro/types';
+import Photo from '../ui/Photo.astro';
+
+type PhotoProps = ComponentProps<typeof Photo>;
+
+interface Props {
+  image: PhotoProps['src'];
+  alt: string;
+  /** Side of the photo on desktop. */
+  imageSide: 'left' | 'right';
+  position?: string;
+  md?: PhotoProps['md'];
+  /** Offset the photo by 48/40px out of the box on desktop (home page). */
+  shifted?: boolean;
+}
+
+const { image, alt, imageSide, position, md, shifted = false } = Astro.props;
+---
+
+<div class:list={['wrap', 'ov', `ov--${imageSide}`, { 'ov--shifted': shifted }]}>
+  <div class="tx">
+    <slot />
+  </div>
+  <Photo
+    class="img"
+    src={image}
+    alt={alt}
+    position={position}
+    md={md}
+    sizes="(max-width: 1023px) 100vw, 400px"
+  />
+</div>
+
+<style>
+  .ov {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--space-24);
+    align-items: center;
+    margin-bottom: 96px;
+  }
+
+  .tx {
+    position: relative;
+    z-index: 1;
+    grid-row: 1;
+    background: var(--sand);
+  }
+
+  .img {
+    z-index: 2;
+    grid-row: 1;
+    align-self: end;
+    height: 540px;
+    margin: 0 0 -96px;
+  }
+
+  .ov--right .tx {
+    grid-column: 2 / 11;
+    padding: 96px 42% 96px 72px;
+  }
+
+  .ov--right .img {
+    grid-column: 8 / 12;
+  }
+
+  .ov--left .tx {
+    grid-column: 3 / 12;
+    padding: 96px 72px 96px 42%;
+  }
+
+  .ov--left .img {
+    grid-column: 2 / 6;
+  }
+
+  @media (min-width: 1024px) {
+    .ov--shifted.ov--right .img {
+      transform: translate(-48px, -40px);
+    }
+
+    .ov--shifted.ov--left .img {
+      transform: translate(48px, -40px);
+    }
+  }
+
+  @media (max-width: 1199px) {
+    .ov .tx {
+      padding-block: 72px;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .ov {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      margin-bottom: 0;
+    }
+
+    .img {
+      order: -1;
+      z-index: 1;
+      align-self: auto;
+      width: calc(100% + 2 * var(--gutter));
+      max-width: none;
+      height: clamp(420px, 62vw, 560px);
+      margin: 0 calc(-1 * var(--gutter));
+    }
+
+    .ov .tx {
+      z-index: 2;
+      margin: -60px 0 0;
+      padding: var(--box-pad) clamp(24px, 4vw, 48px);
+    }
+  }
+</style>

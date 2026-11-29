@@ -1,8 +1,10 @@
 ---
+import Overlap from '../components/sections/Overlap.astro';
 import Button from '../components/ui/Button.astro';
 import Photo from '../components/ui/Photo.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import heroImage from '../assets/images/home-hero-sage.jpg';
+import materialImage from '../assets/images/material-samples.jpg';
 ---
 
 <BaseLayout>
@@ -38,9 +40,55 @@ import heroImage from '../assets/images/home-hero-sage.jpg';
       </div>
     </div>
   </section>
+
+  <section class="sec" aria-labelledby="philosophy-title">
+    <Overlap
+      image={materialImage}
+      alt="Materialmuster auf Marmor: Eichenfront mit Griff, Messingknäufe und Musterkachel vor einer Vitrine mit Riffelglas"
+      imageSide="right"
+      position="50% 60%"
+      shifted
+    >
+      <p class="lbl">Unsere Philosophie</p>
+      <h2 id="philosophy-title" class="h2xl">
+        Mehr als nur
+        <br />
+        eine Küche.
+      </h2>
+      <p class="lead copy">
+        Die Küche ist längst mehr als ein Ort zum Kochen. Sie ist Treffpunkt, Rückzugsort und
+        Mittelpunkt des Zuhauses. Wir gestalten Küchen, die nicht nur durch ihr Design überzeugen,
+        sondern sich jeden Tag richtig anfühlen.
+      </p>
+      <p class="signature">
+        <span class="signature-name">Herr Miez</span>
+        <br />
+        Inhaber &amp; Küchenplaner
+      </p>
+      <a class="lnk" href="/ueber-uns">
+        Lernen Sie uns kennen
+      </a>
+    </Overlap>
+  </section>
 </BaseLayout>
 
 <style>
+  /* Text box content of the editorial overlaps */
+  .copy {
+    max-width: 500px;
+  }
+
+  .signature {
+    margin: var(--space-8) 0 var(--space-28);
+    font-size: var(--fs-body-sm);
+  }
+
+  .signature-name {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 300;
+  }
+
   /* Hero: full photo with the forest panel on the right (desktop), stacked below 1024px */
   .hero {
     position: relative;
