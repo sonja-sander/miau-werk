@@ -1,8 +1,176 @@
 ---
+import Button from '../components/ui/Button.astro';
+import Photo from '../components/ui/Photo.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import heroImage from '../assets/images/home-hero-sage.jpg';
 ---
 
 <BaseLayout>
-  <h1>MIAU WERK</h1>
-  <p>Die Website befindet sich im Aufbau.</p>
+  <section class="hero" aria-labelledby="hero-title">
+    <Photo
+      class="hero-img"
+      src={heroImage}
+      alt="Salbeigrüne Küche mit Marmorinsel und Messingleuchten, eine Katze schläft auf einem Leinentuch auf der Kücheninsel"
+      size="auto 110%"
+      position="76% 0%"
+      md={{ size: 'cover', position: '45% 50%' }}
+      sm={{ size: 'auto 200%', position: '42% 58%' }}
+      sizes="(max-width: 767px) 1080px, (max-width: 1023px) 130vw, 200vh"
+      priority
+    />
+    <div class="pan dk">
+      <p class="lbl">MIAU WERK · Küchenstudio Heidelberg</p>
+      <h1 id="hero-title">
+        Küchen zum
+        <br />
+        Wohlfühlen.
+      </h1>
+      <p class="sub">Wo aus Küchen Lieblingsplätze werden.</p>
+      <p class="intro">
+        Entdecken Sie individuelle Küchenkonzepte, zeitloses Design und Räume, in denen man gerne
+        verweilt.
+      </p>
+      <div class="btns">
+        <Button variant="light" href="/kuechenausstellung">
+          KÜCHEN ENTDECKEN
+        </Button>
+        <Button href="/termin">BERATUNGSTERMIN VEREINBAREN</Button>
+      </div>
+    </div>
+  </section>
 </BaseLayout>
+
+<style>
+  /* Hero: full photo with the forest panel on the right (desktop), stacked below 1024px */
+  .hero {
+    position: relative;
+    height: calc(100vh - var(--header-height));
+    height: calc(100svh - var(--header-height));
+    min-height: 560px;
+    max-height: 1200px;
+  }
+
+  .hero-img {
+    position: absolute;
+    inset: 0;
+  }
+
+  .pan {
+    position: absolute;
+    top: 50%;
+    right: max(var(--gutter), calc((100% - var(--container)) / 2));
+    width: 40%;
+    max-width: 560px;
+    padding: 56px 56px 52px;
+    background: var(--forest);
+    transform: translateY(-50%);
+  }
+
+  .pan .lbl {
+    margin-bottom: var(--space-28);
+  }
+
+  .pan h1 {
+    margin-bottom: 16px;
+    font-size: var(--fs-hero);
+  }
+
+  .sub {
+    margin: 0 0 16px;
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 300;
+    line-height: 1.3;
+  }
+
+  .intro {
+    max-width: 420px;
+  }
+
+  .pan .btns {
+    margin-top: var(--space-32);
+  }
+
+  @media (max-width: 1199px) {
+    .pan {
+      width: clamp(440px, 42%, 560px);
+      padding: var(--space-48);
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .hero {
+      height: auto;
+    }
+
+    .hero-img {
+      position: relative;
+      height: clamp(360px, 60vw, 560px);
+    }
+
+    .pan {
+      position: relative;
+      top: auto;
+      right: auto;
+      width: calc(100% - 2 * var(--gutter));
+      max-width: 600px;
+      margin: -60px var(--gutter) 0;
+      padding: var(--box-pad) clamp(24px, 4vw, 48px);
+      transform: none;
+    }
+
+    .sub {
+      font-size: 20px;
+    }
+  }
+
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .hero-img {
+      height: clamp(360px, 72vw, 620px);
+    }
+
+    .pan {
+      max-width: none;
+      margin-top: -160px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .hero-img {
+      height: 300px;
+    }
+
+    .pan {
+      margin-top: -170px;
+    }
+
+    .pan .lbl {
+      margin-bottom: 16px;
+    }
+
+    .pan h1 {
+      margin-bottom: 10px;
+      font-size: 36px;
+    }
+
+    .sub {
+      margin-bottom: 10px;
+      font-size: 17px;
+      line-height: 1.6;
+    }
+
+    .intro {
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .pan .btns {
+      gap: 10px;
+      margin-top: var(--space-20);
+    }
+
+    .pan :global(.btn) {
+      padding: var(--space-12) var(--space-20);
+    }
+  }
+</style>

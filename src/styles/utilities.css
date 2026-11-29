@@ -1,0 +1,96 @@
+/*
+ * Small shared building blocks used across pages and section components.
+ * They mirror global classes of the design export (.wrap, .sec, .lbl, .lnk,
+ * .btns, .note, .dk) and stay global so section spacing rules work between
+ * sibling sections rendered by different components.
+ */
+
+/* Centered content wrap */
+.wrap {
+  position: relative;
+  max-width: var(--container);
+  margin-inline: auto;
+}
+
+/* Section spacing: default top, spacious bottom; the next plain section drops its top padding */
+.sec {
+  padding-block: var(--sec-default) var(--sec-spacious);
+  padding-inline: var(--gutter);
+}
+
+.sec:not(.sec--bg) + .sec:not(.sec--bg) {
+  padding-top: 0;
+}
+
+/* Eyebrow label above headlines */
+.lbl {
+  margin-bottom: var(--space-20);
+  font-family: var(--font-display);
+  font-size: var(--fs-eyebrow);
+  letter-spacing: var(--ls-caps);
+  text-transform: uppercase;
+}
+
+/* Headline size variants */
+.h2xl {
+  font-size: var(--fs-h2xl);
+}
+
+.h2s {
+  font-size: var(--fs-h2s);
+}
+
+/* Underlined text link with an enlarged touch target */
+.lnk {
+  position: relative;
+  padding-bottom: 2px;
+  border-bottom: var(--stroke-hairline) solid currentColor;
+  font-family: var(--font-display);
+  font-size: var(--fs-nav);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+}
+
+.lnk::before {
+  position: absolute;
+  inset: -12px -6px;
+  content: '';
+}
+
+/* Announced but not yet available link target */
+.lnk--soon {
+  border-bottom-style: dashed;
+  color: #76736a; /* design value, 4.6:1 on paper */
+  cursor: default;
+}
+
+.lnk--soon::before {
+  display: none;
+}
+
+/* Button row */
+.btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+}
+
+/* Notice line with a brass bar */
+.note {
+  margin: 0 0 var(--space-24);
+  padding-left: 14px;
+  border-left: var(--stroke-note) solid var(--brass);
+  color: var(--umber);
+  font-size: var(--fs-caption);
+}
+
+/* Light text on dark or photo grounds */
+.dk {
+  color: var(--on-dark);
+}
+
+.dk :focus-visible {
+  outline-color: var(--on-dark);
+}
