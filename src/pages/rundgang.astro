@@ -1,0 +1,700 @@
+---
+import Button from '../components/ui/Button.astro';
+import Photo from '../components/ui/Photo.astro';
+import { hotspots, panorama, tourCollections } from '../data/showroom';
+import { primaryCta, site } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const active = tourCollections.find((collection) => collection.available) ?? tourCollections[0];
+const viewerConfig = JSON.stringify({ src: panorama.src, start: panorama.start, hotspots });
+---
+
+<BaseLayout
+  title="360°-Rundgang – MIAU WERK"
+  description="Virtueller 360°-Rundgang durch die Sage Collection von MIAU WERK: umsehen, zoomen und Materialien wie Marmor, Lackfronten und Messing entdecken."
+  motion={false}
+  chrome={false}
+>
+  <section class="vr dk" aria-labelledby="tour-title">
+    <!-- Still image shown while loading, on errors and without JavaScript -->
+    <Photo
+      class="preview"
+      src={panorama.preview}
+      alt="Panorama der Sage Collection: salbeigrüne Küche mit Marmorinsel, Messingleuchten und Essplatz"
+      size="auto 150%"
+      position="17% 65%"
+      sm={{ position: '30% 65%' }}
+      sizes="(max-width: 767px) 1300px, 280vh"
+      priority
+    />
+
+    <div
+      id="viewer"
+      class="viewer"
+      tabindex="0"
+      role="region"
+      aria-roledescription="360°-Panorama"
+      aria-label="360°-Ansicht der Sage Collection. Mit der Maus oder dem Finger ziehen, mit den Pfeiltasten umsehen, mit Plus und Minus zoomen."
+      data-state="idle"
+      data-config={viewerConfig}
+    ></div>
+    <div class="shade" aria-hidden="true"></div>
+
+    <div class="status" data-status="loading" role="status" aria-live="polite" hidden>
+      <span class="status-line" aria-hidden="true"></span>
+      <p>Panorama wird geladen …</p>
+    </div>
+    <div class="status" data-status="error" role="alert" hidden>
+      <p class="status-title">Der Rundgang konnte nicht geladen werden.</p>
+      <p data-error-text>Bitte prüfen Sie Ihre Verbindung und versuchen Sie es erneut.</p>
+      <div class="status-actions">
+        <button class="ctrl-btn" type="button" data-action="retry">
+          Erneut versuchen
+        </button>
+        <a class="ctrl-btn" href="/kuechenausstellung">
+          Zur Ausstellung
+        </a>
+      </div>
+    </div>
+    <div class="status" data-status="unsupported" role="alert" hidden>
+      <p class="status-title">Ihr Browser unterstützt den 360°-Rundgang nicht.</p>
+      <p>
+        Für die Ansicht wird WebGL benötigt. Die Küche können Sie in unserer Ausstellung erleben.
+      </p>
+      <div class="status-actions">
+        <a class="ctrl-btn" href="/kuechenausstellung#sage">
+          Sage Collection ansehen
+        </a>
+      </div>
+    </div>
+    <noscript>
+      <div class="status status--static">
+        <p class="status-title">Für den 360°-Rundgang wird JavaScript benötigt.</p>
+        <p>Materialien in dieser Küche:</p>
+        <ul class="noscript-list">
+          {hotspots.map((spot) => (
+            <li>
+              <b>{spot.category}:</b> {spot.material}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </noscript>
+
+    <div class="top">
+      <div class="top-l">
+        <a class="logo" href="/">
+          {site.name}
+        </a>
+        <a class="back ctrl-btn" href="/kuechenausstellung">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            aria-hidden="true"
+          >
+            <path d="M15 6l-6 6 6 6"></path>
+          </svg>
+          <span>Zurück zur Ausstellung</span>
+        </a>
+      </div>
+      <h1 id="tour-title" class="cur">
+        <small>Sie befinden sich in der</small>
+        <span>{active?.name}</span>
+      </h1>
+      <Button class="top-cta" variant="light" href={primaryCta.href}>
+        {primaryCta.label}
+      </Button>
+    </div>
+
+    <div class="bot">
+      <div class="ctrl">
+        <div class="ctrl-row">
+          <button class="ctrl-btn" type="button" data-action="reset" disabled>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              aria-hidden="true"
+            >
+              <path d="M4 12a8 8 0 1 0 2.3-5.6"></path>
+              <path d="M4 4v4h4"></path>
+            </svg>
+            <span>Ansicht zurücksetzen</span>
+          </button>
+          <button
+            class="ctrl-btn ctrl-btn--icon"
+            type="button"
+            data-action="zoom-out"
+            aria-label="Herauszoomen"
+            disabled
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14"></path>
+            </svg>
+          </button>
+          <button
+            class="ctrl-btn ctrl-btn--icon"
+            type="button"
+            data-action="zoom-in"
+            aria-label="Hineinzoomen"
+            disabled
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14M12 5v14"></path>
+            </svg>
+          </button>
+        </div>
+        <p class="hint">
+          Ziehen zum Umsehen · Scrollen oder Zwei-Finger-Geste zum Zoomen · Punkte zeigen
+          Materialien
+        </p>
+      </div>
+
+      <nav class="dots" aria-label="Küchen im Rundgang">
+        {tourCollections.map((collection) => (
+          <button
+            type="button"
+            class:list={{ on: collection.id === active?.id }}
+            aria-pressed={collection.id === active?.id ? 'true' : 'false'}
+            disabled={!collection.available}
+            aria-describedby={collection.available ? undefined : 'soon-note'}
+          >
+            {collection.label}
+            {!collection.available && <span class="soon">folgt bald</span>}
+          </button>
+        ))}
+        <span id="soon-note" class="sr-only">
+          Der Rundgang für diese Kollektion folgt bald.
+        </span>
+      </nav>
+
+      <figure class="map" aria-label="Übersichtskarte der Ausstellung">
+        <figcaption>Übersicht</figcaption>
+        <div class="plan" aria-hidden="true">
+          {tourCollections.map((collection, index) => (
+            <div
+              class:list={['room', { on: collection.id === active?.id }]}
+              style={`left: ${index * 33.333}%; width: 33.333%`}
+            >
+              {collection.label}
+            </div>
+          ))}
+          <div
+            class="me"
+            style={`left: calc(${tourCollections.findIndex((c) => c.id === active?.id) * 33.333 + 16.6}% - 6px)`}
+          ></div>
+        </div>
+        <p class="sr-only">Sie stehen in der {active?.name}.</p>
+      </figure>
+    </div>
+
+    <dialog class="material" aria-labelledby="material-title">
+      <button
+        class="material-close"
+        type="button"
+        data-action="close"
+        aria-label="Materialdetails schließen"
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          aria-hidden="true"
+        >
+          <path d="M6 6l12 12M18 6L6 18"></path>
+        </svg>
+      </button>
+      <p class="lbl" data-field="category"></p>
+      <h2 id="material-title" data-field="material"></h2>
+      <p data-field="description"></p>
+      <dl class="material-specs" data-field="specs"></dl>
+      <a class="lnk" href="/kuechenausstellung#sage">
+        Sage Collection in der Ausstellung
+      </a>
+    </dialog>
+  </section>
+</BaseLayout>
+
+<style>
+  .vr {
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    min-height: 560px;
+    overflow: hidden;
+    background: var(--ink);
+  }
+
+  .preview,
+  .viewer {
+    position: absolute;
+    inset: 0;
+  }
+
+  .viewer {
+    z-index: 1;
+    outline-offset: -4px;
+  }
+
+  .viewer[data-state='idle'],
+  .viewer[data-state='loading'],
+  .viewer[data-state='error'],
+  .viewer[data-state='unsupported'] {
+    pointer-events: none;
+  }
+
+  .shade {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: linear-gradient(
+      180deg,
+      rgba(23, 23, 23, 0.55) 0,
+      rgba(23, 23, 23, 0) 22%,
+      rgba(23, 23, 23, 0) 70%,
+      rgba(23, 23, 23, 0.6) 100%
+    );
+    pointer-events: none;
+  }
+
+  /* Loading, error and fallback states */
+  .status {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-12);
+    padding: var(--gutter);
+    background: rgba(23, 23, 23, 0.55);
+    text-align: center;
+  }
+
+  .status[hidden] {
+    display: none;
+  }
+
+  .status p {
+    max-width: 440px;
+    margin: 0;
+  }
+
+  .status-title {
+    font-family: var(--font-display);
+    font-size: var(--fs-h4);
+  }
+
+  .status-line {
+    width: var(--rule-width);
+    height: 2px;
+    background: var(--brass);
+    animation: status-pulse 1.4s var(--ease-out) infinite alternate;
+  }
+
+  @keyframes status-pulse {
+    from {
+      opacity: 0.35;
+      transform: scaleX(0.4);
+    }
+
+    to {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+  }
+
+  .status-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-12);
+    justify-content: center;
+    margin-top: var(--space-12);
+  }
+
+  .noscript-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-body-sm);
+  }
+
+  /* Top bar */
+  .top {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 4;
+    display: flex;
+    gap: var(--space-24);
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-28) var(--space-40);
+    pointer-events: none;
+  }
+
+  .top > * {
+    pointer-events: auto;
+  }
+
+  .top-l {
+    display: flex;
+    gap: var(--space-28);
+    align-items: center;
+  }
+
+  .logo {
+    padding-block: var(--space-8);
+    font-family: var(--font-display);
+    font-size: var(--fs-logo);
+    font-weight: 500;
+    letter-spacing: var(--ls-logo);
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  .cur {
+    margin: 0;
+    font-size: var(--fs-h3);
+    font-weight: 300;
+    line-height: var(--lh-heading-3);
+    text-align: center;
+  }
+
+  .cur small {
+    display: block;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: var(--ls-caps);
+    text-transform: uppercase;
+    opacity: 0.9;
+  }
+
+  /* Overlay controls on the photo (shared style for back, reset, zoom and fallback links) */
+  .ctrl-btn {
+    display: inline-flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 10px var(--space-18);
+    border: var(--stroke-hairline) solid rgba(255, 255, 255, 0.7);
+    background: rgba(23, 23, 23, 0.72);
+    color: var(--on-dark);
+    font-family: var(--font-display);
+    font-size: var(--fs-button);
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-default) var(--ease-out),
+      border-color var(--duration-default) var(--ease-out);
+  }
+
+  .ctrl-btn--icon {
+    padding: 0;
+  }
+
+  .ctrl-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ctrl-btn:not(:disabled):hover {
+      border-color: var(--on-dark);
+      background: rgba(23, 23, 23, 0.9);
+    }
+
+    .logo:hover {
+      color: var(--sand);
+    }
+  }
+
+  .ctrl-btn:not(:disabled):active {
+    background: var(--ink);
+  }
+
+  /* Bottom bar */
+  .bot {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 4;
+    display: flex;
+    gap: var(--space-24);
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: var(--space-32) var(--space-40);
+    pointer-events: none;
+  }
+
+  .bot > * {
+    pointer-events: auto;
+  }
+
+  .ctrl {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    align-items: flex-start;
+  }
+
+  .ctrl-row {
+    display: flex;
+    gap: var(--space-8);
+  }
+
+  .hint {
+    max-width: 380px;
+    margin: 0;
+    font-size: var(--fs-small);
+    opacity: 0.92;
+  }
+
+  .dots {
+    display: flex;
+    gap: var(--space-8);
+    padding: 6px;
+    background: rgba(23, 23, 23, 0.72);
+  }
+
+  .dots button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 6px var(--space-18);
+    border: var(--stroke-hairline) solid transparent;
+    background: transparent;
+    color: var(--on-dark);
+    font-family: var(--font-display);
+    font-size: var(--fs-button);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    line-height: 1.3;
+    cursor: pointer;
+  }
+
+  .dots button.on {
+    background: var(--paper);
+    color: var(--forest);
+    cursor: default;
+  }
+
+  .dots button:disabled {
+    color: rgba(255, 255, 255, 0.75);
+    cursor: not-allowed;
+  }
+
+  .soon {
+    font-family: var(--font-text);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  .map {
+    width: 220px;
+    margin: 0;
+    padding: 14px 16px 16px;
+    background: rgba(250, 250, 248, 0.94);
+    color: var(--ink);
+  }
+
+  .map figcaption {
+    margin-bottom: 10px;
+    font-size: 11px;
+    letter-spacing: var(--ls-caps);
+    text-transform: uppercase;
+  }
+
+  .plan {
+    position: relative;
+    height: 120px;
+    border: var(--stroke-hairline) solid var(--ink);
+  }
+
+  .room {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 6px;
+    border-right: var(--stroke-hairline) solid var(--ink);
+    font-size: 11px;
+  }
+
+  .room:last-of-type {
+    border-right: 0;
+  }
+
+  .room.on {
+    background: var(--sand);
+    font-weight: 600;
+  }
+
+  .me {
+    position: absolute;
+    top: 40px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid #fff;
+    border-radius: var(--radius-round);
+    background: var(--forest);
+  }
+
+  /* Material dialog */
+  .material {
+    width: min(480px, calc(100% - 2 * var(--gutter)));
+    max-height: calc(100% - 2 * var(--gutter));
+    padding: var(--box-pad) clamp(24px, 4vw, 48px);
+    border: 0;
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .material::backdrop {
+    background: rgba(23, 23, 23, 0.55);
+  }
+
+  .material h2 {
+    margin-bottom: var(--space-12);
+    font-size: var(--fs-h3);
+  }
+
+  .material :focus-visible {
+    outline-color: var(--forest);
+  }
+
+  .material-close {
+    position: absolute;
+    top: var(--space-8);
+    right: var(--space-8);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    transition: color var(--duration-default) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .material-close:hover {
+      color: var(--forest);
+    }
+  }
+
+  .material-specs {
+    margin: var(--space-20) 0 var(--space-28);
+    border-top: var(--stroke-hairline) solid var(--ink);
+    font-size: var(--fs-body-sm);
+  }
+
+  .material-specs :global(div) {
+    display: flex;
+    gap: var(--space-24);
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: var(--stroke-hairline) solid var(--ink);
+  }
+
+  .material-specs :global(dd) {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+  }
+
+  @media (max-width: 1023px) {
+    .map {
+      display: none;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .top {
+      flex-wrap: wrap;
+      padding: var(--space-12) var(--space-12) 0;
+    }
+
+    .logo,
+    .top :global(.top-cta) {
+      display: none;
+    }
+
+    .back span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .back {
+      padding: 0;
+    }
+
+    .cur {
+      flex: 1;
+      text-align: right;
+    }
+
+    .bot {
+      flex-direction: column;
+      align-items: stretch;
+      padding: var(--space-12);
+    }
+
+    .dots {
+      justify-content: space-between;
+    }
+
+    .dots button {
+      flex: 1;
+      padding-inline: var(--space-8);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .status-line {
+      animation: none;
+    }
+  }
+</style>

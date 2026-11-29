@@ -37,8 +37,6 @@ test.describe('routes', () => {
         hrefs.add(href);
       }
     }
-    // The 360° tour page is added in a later step of this phase.
-    hrefs.delete('/rundgang');
     for (const href of hrefs) {
       const [path = '/', hash] = href.split('#');
       const response = await request.get(path);
