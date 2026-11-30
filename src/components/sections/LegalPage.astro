@@ -1,7 +1,7 @@
 ---
 /**
- * Layout of the legal pages (imprint, privacy): eyebrow, h1 and a narrow
- * text column with a placeholder notice (design classes .legal-sec, .legal).
+ * Shared layout for legal pages (imprint and privacy policy).
+ * Provides a page heading and a consistent legal content layout.
  */
 interface Props {
   title: string;
@@ -16,11 +16,8 @@ const { title } = Astro.props;
       <p class="lbl">Rechtliches</p>
       <h1 id="page-title">{title}</h1>
     </div>
+
     <div class="legal">
-      <p class="ph-note">
-        Demo-Inhalt: MIAU WERK ist ein fiktives Küchenstudio und ein Portfolio-Projekt. Angaben in
-        eckigen Klammern sind Platzhalter und ersetzen keine rechtlich geprüften Texte.
-      </p>
       <slot />
     </div>
   </div>
@@ -56,14 +53,26 @@ const { title } = Astro.props;
     font-weight: 500;
   }
 
+  .legal :global(h4) {
+    margin: var(--space-20) 0 var(--space-8);
+    font-size: var(--fs-body);
+    font-weight: 600;
+  }
+
   .legal :global(p),
-  .legal :global(li) {
+  .legal :global(li),
+  .legal :global(address) {
     color: var(--umber);
     font-size: var(--fs-body);
   }
 
-  .legal :global(p) {
+  .legal :global(p),
+  .legal :global(address) {
     margin: 0 0 14px;
+  }
+
+  .legal :global(address) {
+    font-style: normal;
   }
 
   .legal :global(ul) {
@@ -71,15 +80,7 @@ const { title } = Astro.props;
     padding-left: var(--space-20);
   }
 
-  .legal .ph-note {
-    margin: 0 0 var(--space-56);
-    padding: var(--space-20) var(--space-24);
-    background: var(--sand);
-    font-size: var(--fs-caption);
-  }
-
-  /* The first heading after the notice starts without extra space, like the design's first h2 */
-  .legal .ph-note + :global(h2) {
+  .legal :global(:first-child) {
     margin-top: 0;
   }
 
@@ -93,10 +94,6 @@ const { title } = Astro.props;
   @media (max-width: 1023px) {
     .legal :global(h2) {
       margin-top: 44px;
-    }
-
-    .legal .ph-note {
-      margin-bottom: 44px;
     }
   }
 
